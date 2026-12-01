@@ -6,7 +6,7 @@
     <?php if ($recipients === []): ?>
         <p class="messages-empty" role="status">Aucun autre compte n’est disponible pour recevoir un message.</p>
     <?php else: ?>
-        <form class="message-form" method="post" action="<?= e(url('message-new')) ?>">
+        <form class="message-form" method="post" action="<?= e(url('message-new')) ?>" data-validate>
             <?php require __DIR__ . '/../layouts/csrf.php'; ?>
             <label for="recipient_id">Destinataire</label>
             <select id="recipient_id" name="recipient_id" required<?= isset($errors['recipient_id']) ? ' aria-invalid="true" aria-describedby="recipient-error"' : '' ?>>

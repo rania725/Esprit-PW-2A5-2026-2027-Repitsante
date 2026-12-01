@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class AuthController
 {
-    private const USER_FIELDS = 'id, username, email, role, created_at, phone, profile_photo, is_blocked';
+    private const USER_FIELDS = 'id, username, first_name, last_name, email, role, created_at, phone, profile_photo, is_blocked';
     private const PROFILE_PHOTO_MAX_BYTES = 2097152;
     private const PROFILE_PHOTO_MAX_PIXELS = 25000000;
 
@@ -15,13 +15,16 @@ final class AuthController
     public function register(string $method): void
     {
         $this->redirectIfSignedIn();
-        $values = ['username' => '', 'email' => ''];
+        $values = ['username' => '', 'first_name' => '', 'last_name' => '', 'email' => '', 'phone' => ''];
         $errors = [];
 
         if ($method === 'POST') {
             requireCsrf();
             [$values, $password, $errors] = $this->validateUser(false, true);
-            if ($password !== requestText($_POST, 'password_confirm')) {
+            $confirmation = requestText($_POST, 'password_confirm');
+            if ($confirmation === '') {
+                $errors['password_confirm'] = 'La confirmation du mot de passe est obligatoire.';
+            } elseif ($password !== $confirmation) {
                 $errors['password_confirm'] = 'Les deux mots de passe doivent être identiques.';
             }
             if ($errors === []) {
@@ -47,10 +50,14 @@ final class AuthController
             $email = trim(requestText($_POST, 'email'));
             $password = requestText($_POST, 'password');
 
-            if (!$this->validEmail($email)) {
+            if ($email === '') {
+                $errors['email'] = 'L’adresse e-mail est obligatoire.';
+            } elseif (!$this->validEmail($email)) {
                 $errors['email'] = 'Entre une adresse e-mail valide.';
             }
-            if (!$this->validPassword($password, 1)) {
+            if ($password === '') {
+                $errors['password'] = 'Le mot de passe est obligatoire.';
+            } elseif (!$this->validPassword($password, 1)) {
                 $errors['password'] = 'Entre ton mot de passe (72 octets maximum).';
             }
 
@@ -72,7 +79,7 @@ final class AuthController
                         redirect($row['role'] === 'admin' ? 'admin' : 'dashboard');
                     }
                 } else {
-                    $errors['general'] = 'Adresse e-mail ou mot de passe incorrect.';
+                    $errors['password'] = 'Adresse e-mail ou mot de passe incorrect.';
                 }
             }
             http_response_code(422);
@@ -83,18 +90,32 @@ final class AuthController
 
     public function dashboard(string $method): void
     {
+        if ($method === 'POST') {
+            $this->editProfile($method);
+            return;
+        }
         $account = $this->requireAuth();
-        $values = ['phone' => $account->getPhone() ?? ''];
+        $section = 'profile';
+        render('front/profile', 'Mon profil', compact('account', 'section'));
+    }
+
+    public function editProfile(string $method): void
+    {
+        $account = $this->requireAuth();
+        $values = [
+            'username' => $account->getUsername(),
+            'first_name' => $account->getFirstName(),
+            'last_name' => $account->getLastName(),
+            'email' => $account->getEmail(),
+            'phone' => $account->getPhone() ?? '',
+        ];
         $errors = [];
         $removePhotoRequested = false;
 
         if ($method === 'POST') {
             requireCsrf();
-            $values['phone'] = trim(requestText($_POST, 'phone'));
+            [$values, , $errors] = $this->validateUser(false, false, $account->getId());
             $removePhotoRequested = requestText($_POST, 'remove_profile_photo') === '1';
-            if (!$this->validPhone($values['phone'])) {
-                $errors['phone'] = 'Entre un numéro valide de 6 à 20 chiffres.';
-            }
 
             $newPhoto = null;
             if ($errors === []) {
@@ -110,9 +131,13 @@ final class AuthController
 
                 try {
                     $statement = Database::getConnection()->prepare(
-                        'UPDATE users SET phone = ?, profile_photo = ? WHERE id = ?'
+                        'UPDATE users SET username = ?, first_name = ?, last_name = ?, email = ?, phone = ?, profile_photo = ? WHERE id = ?'
                     );
                     $statement->execute([
+                        $values['username'],
+                        $values['first_name'],
+                        $values['last_name'],
+                        $values['email'],
                         $values['phone'] === '' ? null : $values['phone'],
                         $profilePhoto,
                         $account->getId(),
@@ -135,7 +160,61 @@ final class AuthController
         }
 
         $section = 'profile';
-        render('front/profile', 'Mon espace', compact('account', 'section', 'values', 'errors', 'removePhotoRequested'));
+        render('front/profile-edit', 'Modifier mon profil', compact('account', 'section', 'values', 'errors', 'removePhotoRequested'));
+    }
+
+    public function changePassword(string $method): void
+    {
+        $account = $this->requireAuth();
+        $errors = [];
+        if ($method === 'POST') {
+            requireCsrf();
+            $current = requestText($_POST, 'current_password');
+            $password = requestText($_POST, 'password');
+            $confirmation = requestText($_POST, 'password_confirm');
+            $statement = Database::getConnection()->prepare('SELECT password FROM users WHERE id = ?');
+            $statement->execute([$account->getId()]);
+            $passwordHash = $statement->fetchColumn();
+            if ($current === '') {
+                $errors['current_password'] = 'Le mot de passe actuel est obligatoire.';
+            } elseif (!is_string($passwordHash) || !password_verify($current, $passwordHash)) {
+                $errors['current_password'] = 'Le mot de passe actuel est incorrect.';
+            }
+            if (!$this->validPassword($password, 8)) {
+                $errors['password'] = $password === ''
+                    ? 'Le nouveau mot de passe est obligatoire.'
+                    : 'Choisis un mot de passe d’au moins 8 caractères et de 72 octets maximum.';
+            }
+            if ($confirmation === '') {
+                $errors['password_confirm'] = 'La confirmation du mot de passe est obligatoire.';
+            } elseif ($password !== $confirmation) {
+                $errors['password_confirm'] = 'Les deux mots de passe doivent être identiques.';
+            }
+            if ($errors === []) {
+                $statement = Database::getConnection()->prepare('UPDATE users SET password = ? WHERE id = ?');
+                $statement->execute([password_hash($password, PASSWORD_DEFAULT), $account->getId()]);
+                session_regenerate_id(true);
+                flash('Ton mot de passe a été modifié.');
+                redirect('dashboard');
+            }
+            http_response_code(422);
+        }
+        $section = 'profile';
+        render('front/password-change', 'Modifier mon mot de passe', compact('account', 'errors', 'section'));
+    }
+
+    public function adminProfile(): void
+    {
+        $account = $this->requireRole('admin');
+        $section = 'admin-profile';
+        render('admin/admin-profile', 'Profil administrateur', compact('account', 'section'), 'admin');
+    }
+
+    public function adminSettings(): void
+    {
+        $account = $this->requireRole('admin');
+        $section = 'settings';
+        render('admin/settings', 'Paramètres', compact('account', 'section'), 'admin');
     }
 
     public function profilePhoto(): void
@@ -248,30 +327,56 @@ final class AuthController
         return $user;
     }
 
-    public function users(): void
+    public function users(bool $blockedOnly = false): void
     {
         $account = $this->requireRole('admin');
         $query = searchQuery();
         $sql = 'SELECT ' . self::USER_FIELDS . ' FROM users';
         $parameters = [];
+        $roleFilter = requestText($_GET, 'role');
+        if (!in_array($roleFilter, ['', 'user', 'admin'], true)) {
+            $roleFilter = '';
+        }
+        $statusFilter = requestText($_GET, 'status');
+        if (!in_array($statusFilter, ['', 'active', 'blocked'], true)) {
+            $statusFilter = '';
+        }
+        $conditions = [];
 
         if ($query !== '') {
-            $sql .= ' WHERE LOCATE(?, username) > 0 OR LOCATE(?, email) > 0';
-            $parameters = [$query, $query];
+            $conditions[] = '(LOCATE(?, username) > 0 OR LOCATE(?, first_name) > 0 OR LOCATE(?, last_name) > 0 OR LOCATE(?, email) > 0)';
+            array_push($parameters, $query, $query, $query, $query);
+        }
+        if ($roleFilter !== '') {
+            $conditions[] = 'role = ?';
+            $parameters[] = $roleFilter;
+        }
+        if ($blockedOnly) {
+            $conditions[] = 'is_blocked = 1';
+            $statusFilter = 'blocked';
+        } elseif ($statusFilter !== '') {
+            $conditions[] = 'is_blocked = ?';
+            $parameters[] = $statusFilter === 'blocked' ? 1 : 0;
+        }
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
         $statement = Database::getConnection()->prepare($sql . ' ORDER BY id DESC');
         $statement->execute($parameters);
         $users = array_map([UserModel::class, 'fromArray'], $statement->fetchAll());
-        $statsStatement = Database::getConnection()->query(
-            'SELECT COUNT(*) AS total,
-                COALESCE(SUM(is_blocked = 0), 0) AS active,
-                COALESCE(SUM(is_blocked = 1), 0) AS blocked
-            FROM users'
-        );
-        $stats = $statsStatement->fetch();
-        $section = 'users';
+        $stats = UserModel::statistics();
+        $section = $blockedOnly ? 'blocked-users' : 'users';
 
-        render('admin/users', 'Gestion des utilisateurs', compact('account', 'query', 'users', 'stats', 'section'), 'admin');
+        $title = $blockedOnly ? 'Utilisateurs bloqués' : 'Gestion des utilisateurs';
+        render('admin/users', $title, compact('account', 'query', 'users', 'stats', 'section', 'roleFilter', 'statusFilter', 'blockedOnly'), 'admin');
+    }
+
+    public function userDetails(): void
+    {
+        $account = $this->requireRole('admin');
+        $target = $this->requestedUser();
+        $section = 'user-details';
+        render('admin/user-details', 'Détails de l’utilisateur', compact('account', 'target', 'section'), 'admin');
     }
 
     public function setUserBlocked(bool $blocked): void
@@ -318,14 +423,25 @@ final class AuthController
         $ownAccount = $target !== null && $target->getId() === $account->getId();
         $values = [
             'username' => $target ? $target->getUsername() : '',
+            'first_name' => $target ? $target->getFirstName() : '',
+            'last_name' => $target ? $target->getLastName() : '',
             'email' => $target ? $target->getEmail() : '',
+            'phone' => $target ? ($target->getPhone() ?? '') : '',
             'role' => $target ? $target->getRole() : 'user',
         ];
         $errors = [];
 
         if ($method === 'POST') {
             requireCsrf();
-            [$values, $password, $errors] = $this->validateUser(true, !$editing);
+            [$values, $password, $errors] = $this->validateUser(true, !$editing, $target?->getId());
+            $confirmation = requestText($_POST, 'password_confirm');
+            if (!$editing || $password !== '') {
+                if ($confirmation === '') {
+                    $errors['password_confirm'] = 'La confirmation du mot de passe est obligatoire.';
+                } elseif ($password !== $confirmation) {
+                    $errors['password_confirm'] = 'Les deux mots de passe doivent être identiques.';
+                }
+            }
             if ($ownAccount && $values['role'] !== 'admin') {
                 $errors['role'] = 'Tu dois conserver le rôle administrateur sur ton compte.';
                 $values['role'] = 'admin';
@@ -343,7 +459,7 @@ final class AuthController
             http_response_code(422);
         }
 
-        $section = 'users';
+        $section = $editing ? 'user-edit' : 'user-create';
         $title = $editing ? 'Modifier un utilisateur' : 'Ajouter un utilisateur';
         render('admin/user-form', $title, compact('account', 'target', 'values', 'errors', 'section', 'ownAccount'), 'admin');
     }
@@ -412,23 +528,50 @@ final class AuthController
         }
     }
 
-    private function validateUser(bool $admin, bool $requiresPassword): array
+    private function validateUser(bool $admin, bool $requiresPassword, ?int $existingId = null): array
     {
         $values = [
             'username' => trim(requestText($_POST, 'username')),
+            'first_name' => trim(requestText($_POST, 'first_name')),
+            'last_name' => trim(requestText($_POST, 'last_name')),
             'email' => trim(requestText($_POST, 'email')),
+            'phone' => trim(requestText($_POST, 'phone')),
         ];
         $password = requestText($_POST, 'password');
         $errors = [];
 
         if (preg_match('/^[a-zA-Z0-9_-]{3,50}$/D', $values['username']) !== 1) {
-            $errors['username'] = 'Entre de 3 à 50 caractères (lettres sans accents, chiffres, tirets ou tirets bas).';
+            $errors['username'] = $values['username'] === '' ? 'Le nom d’utilisateur est obligatoire.' : 'Entre de 3 à 50 caractères (lettres sans accents, chiffres, tirets ou tirets bas).';
+        }
+        foreach (['first_name' => 'prénom', 'last_name' => 'nom'] as $field => $label) {
+            if ($values[$field] === '' || strlen($values[$field]) > 320 || preg_match('/\A[\p{L}\p{M}][\p{L}\p{M} .\'-]{0,79}\z/uD', $values[$field]) !== 1) {
+                $errors[$field] = $values[$field] === '' ? 'Le ' . $label . ' est obligatoire.' : 'Utilise uniquement des lettres, espaces, apostrophes ou traits d’union (80 caractères maximum).';
+            }
         }
         if (!$this->validEmail($values['email'])) {
-            $errors['email'] = 'Entre une adresse e-mail valide.';
+            $errors['email'] = $values['email'] === '' ? 'L’adresse e-mail est obligatoire.' : 'Entre une adresse e-mail valide.';
+        }
+        if (!$this->validPhone($values['phone'])) {
+            $errors['phone'] = 'Entre un numéro valide de 6 à 20 chiffres.';
+        }
+        if ($errors === []) {
+            $statement = Database::getConnection()->prepare(
+                'SELECT username, email FROM users WHERE (username = ? OR email = ?) AND (? IS NULL OR id <> ?)'
+            );
+            $statement->execute([$values['username'], $values['email'], $existingId, $existingId]);
+            foreach ($statement->fetchAll() as $existing) {
+                if ($existing['username'] === $values['username']) {
+                    $errors['username'] = 'Ce nom d’utilisateur est déjà utilisé.';
+                }
+                if (strcasecmp($existing['email'], $values['email']) === 0) {
+                    $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+                }
+            }
         }
         if (($requiresPassword || $password !== '') && !$this->validPassword($password, 8)) {
-            $errors['password'] = 'Choisis un mot de passe d’au moins 8 caractères et de 72 octets maximum.';
+            $errors['password'] = $password === '' && $requiresPassword
+                ? 'Le mot de passe est obligatoire.'
+                : 'Choisis un mot de passe d’au moins 8 caractères et de 72 octets maximum.';
         }
         if ($admin) {
             $values['role'] = requestText($_POST, 'role');
@@ -551,9 +694,9 @@ final class AuthController
         }
 
         if ($id === null) {
-            $sql = 'INSERT INTO users (username, email, role, password) VALUES (:username, :email, :role, :password)';
+            $sql = 'INSERT INTO users (username, first_name, last_name, email, phone, role, password) VALUES (:username, :first_name, :last_name, :email, :phone, :role, :password)';
         } else {
-            $sql = 'UPDATE users SET username = :username, email = :email, role = :role';
+            $sql = 'UPDATE users SET username = :username, first_name = :first_name, last_name = :last_name, email = :email, phone = :phone, role = :role';
             if (isset($values['password'])) {
                 $sql .= ', password = :password';
             }
@@ -565,7 +708,18 @@ final class AuthController
             $database->prepare($sql)->execute($values);
         } catch (PDOException $exception) {
             if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
-                return ['general' => 'Ce nom ou cette adresse e-mail est déjà utilisé.'];
+                $statement = $database->prepare('SELECT username, email FROM users WHERE username = ? OR email = ?');
+                $statement->execute([$values['username'], $values['email']]);
+                $errors = [];
+                foreach ($statement->fetchAll() as $existing) {
+                    if ($existing['username'] === $values['username']) {
+                        $errors['username'] = 'Ce nom d’utilisateur est déjà utilisé.';
+                    }
+                    if (strcasecmp($existing['email'], $values['email']) === 0) {
+                        $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+                    }
+                }
+                return $errors !== [] ? $errors : ['general' => 'Le compte existe déjà.'];
             }
             throw $exception;
         }

@@ -3,7 +3,20 @@ declare(strict_types=1);
 
 final class DashboardController
 {
-    public function show(UserModel $account, string $query): void
+    public function show(UserModel $account): void
+    {
+        $stats = UserModel::statistics();
+        $metrics = [
+            ['users', (string) $stats['total'], 'Utilisateurs au total'],
+            ['check', (string) $stats['active'], 'Utilisateurs actifs'],
+            ['lock', (string) $stats['blocked'], 'Utilisateurs bloqués'],
+            ['plus', (string) $stats['new_users'], 'Nouvelles inscriptions (30 j)'],
+        ];
+        $section = 'dashboard';
+        render('admin/dashboard', 'Tableau de bord', compact('account', 'metrics', 'stats', 'section'), 'admin');
+    }
+
+    public function medical(UserModel $account, string $query): void
     {
         $metrics = [
             ['calendar', '24', 'Rendez-vous du jour'],
@@ -36,7 +49,19 @@ final class DashboardController
             }
             unset($day);
         }
-        $section = 'dashboard';
-        render('admin/dashboard', 'Tableau de bord', compact('account', 'metrics', 'pathways', 'alerts', 'week', 'query', 'section'), 'admin');
+        $section = 'medical';
+        render('admin/medical', 'Coordination médicale', compact('account', 'metrics', 'pathways', 'alerts', 'week', 'query', 'section'), 'admin');
+    }
+
+    public function statistics(UserModel $account): void
+    {
+        $stats = UserModel::statistics();
+        $total = max(1, (int) $stats['total']);
+        $distribution = [
+            ['Administrateurs', (int) $stats['administrators'], 'pink'],
+            ['Utilisateurs', (int) $stats['users'], 'teal'],
+        ];
+        $section = 'statistics';
+        render('admin/statistics', 'Statistiques', compact('account', 'stats', 'distribution', 'total', 'section'), 'admin');
     }
 }

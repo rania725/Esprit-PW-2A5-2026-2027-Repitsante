@@ -11,6 +11,7 @@ require_once __DIR__ . '/Controller/DashboardController.php';
 require_once __DIR__ . '/Controller/MessagingController.php';
 require_once __DIR__ . '/Controller/PasswordResetController.php';
 require_once __DIR__ . '/config/mailer.php';
+require_once __DIR__ . '/config/sms.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
@@ -30,6 +31,8 @@ $routes = [
     'password-code' => ['GET', 'POST'],
     'password-new' => ['GET', 'POST'],
     'dashboard' => ['GET', 'POST'],
+    'profile-edit' => ['GET', 'POST'],
+    'password-change' => ['GET', 'POST'],
     'profile-photo' => ['GET'],
     'messages' => ['GET'],
     'message-new' => ['GET', 'POST'],
@@ -37,7 +40,13 @@ $routes = [
     'message-send' => ['POST'],
     'logout' => ['POST'],
     'admin' => ['GET'],
+    'medical' => ['GET'],
     'users' => ['GET'],
+    'blocked-users' => ['GET'],
+    'user-details' => ['GET'],
+    'statistics' => ['GET'],
+    'admin-profile' => ['GET'],
+    'admin-settings' => ['GET'],
     'user-block' => ['POST'],
     'user-unblock' => ['POST'],
     'user-create' => ['GET', 'POST'],
@@ -78,6 +87,12 @@ try {
         case 'dashboard':
             $controller->dashboard($method);
             break;
+        case 'profile-edit':
+            $controller->editProfile($method);
+            break;
+        case 'password-change':
+            $controller->changePassword($method);
+            break;
         case 'profile-photo':
             $controller->profilePhoto();
             break;
@@ -98,10 +113,30 @@ try {
             break;
         case 'admin':
             $user = $controller->requireRole('admin');
-            (new DashboardController())->show($user, searchQuery());
+            (new DashboardController())->show($user);
+            break;
+        case 'medical':
+            $user = $controller->requireRole('admin');
+            (new DashboardController())->medical($user, searchQuery());
+            break;
+        case 'statistics':
+            $user = $controller->requireRole('admin');
+            (new DashboardController())->statistics($user);
             break;
         case 'users':
-            $controller->users();
+            $controller->users(false);
+            break;
+        case 'blocked-users':
+            $controller->users(true);
+            break;
+        case 'user-details':
+            $controller->userDetails();
+            break;
+        case 'admin-profile':
+            $controller->adminProfile();
+            break;
+        case 'admin-settings':
+            $controller->adminSettings();
             break;
         case 'user-block':
             $controller->setUserBlocked(true);

@@ -12,22 +12,57 @@ final class PasswordResetController
 
     public function requestCode(string $method): void
     {
-        $email = '';
+        $email = requestText($_SESSION, 'password_reset_email');
+        $channel = requestText($_SESSION, 'password_reset_channel') ?: 'email';
         $errors = [];
         if ($method === 'POST') {
             requireCsrf();
             $email = trim(requestText($_POST, 'email'));
-            $request = $this->passwordResets->issueCode($email, $_SERVER['REMOTE_ADDR'] ?? 'unknown');
-            if ($request !== null) {
-                sendPasswordResetCode($request['email'], $request['code']);
+            $channel = requestText($_POST, 'channel');
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($email) > 150) {
+                $errors['email'] = $email === '' ? 'L’adresse e-mail est obligatoire.' : 'Entre une adresse e-mail valide.';
+            }
+            if (!in_array($channel, ['email', 'sms'], true)) {
+                $errors['channel'] = 'Choisis un mode de vérification valide.';
+            }
+            if ($errors === [] && $channel === 'email' && !passwordResetEmailConfigured()) {
+                $errors['general'] = 'L’envoi e-mail n’est pas configuré. Contacte l’administrateur avant de réessayer.';
+            }
+            if ($errors === [] && $channel === 'sms' && !passwordResetSmsConfigured()) {
+                $errors['general'] = 'L’envoi SMS n’est pas configuré. Contacte l’administrateur avant de réessayer.';
             }
 
-            $_SESSION['password_reset_email_hash'] = PasswordResetModel::emailHash($email);
-            unset($_SESSION['password_reset_verified_hash'], $_SESSION['password_reset_verified_at']);
-            redirect('password-code');
+            if ($errors === []) {
+                $request = $this->passwordResets->issueCode($email, $_SERVER['REMOTE_ADDR'] ?? 'unknown', $channel);
+                if ($request !== null) {
+                    if ($channel === 'sms' && preg_match('/\A\+[1-9][0-9]{7,14}\z/D', $request['phone']) !== 1) {
+                        $this->passwordResets->invalidateCode($request['email_hash']);
+                        $errors['general'] = 'Le numéro enregistré doit être au format international E.164 pour recevoir un SMS. Modifie-le dans ton profil ou choisis l’e-mail.';
+                        http_response_code(422);
+                    } else {
+                        $sent = $channel === 'email'
+                            ? sendPasswordResetCode($request['email'], $request['code'])
+                            : sendPasswordResetSms($request['phone'], $request['code']);
+                        if (!$sent) {
+                            $this->passwordResets->invalidateCode($request['email_hash']);
+                            $errors['general'] = 'Le service de vérification n’a pas pu envoyer le code. Vérifie sa configuration et réessaie plus tard.';
+                            http_response_code(503);
+                        }
+                    }
+                }
+                if ($errors === []) {
+                    $_SESSION['password_reset_email_hash'] = PasswordResetModel::emailHash($email, $channel);
+                    $_SESSION['password_reset_email'] = $email;
+                    $_SESSION['password_reset_channel'] = $channel;
+                    unset($_SESSION['password_reset_verified_hash'], $_SESSION['password_reset_verified_at']);
+                    redirect('password-code');
+                }
+            } else {
+                http_response_code(422);
+            }
         }
 
-        render('front/password-forgot', 'Mot de passe oublié', compact('email', 'errors'));
+        render('front/password-forgot', 'Mot de passe oublié', compact('email', 'channel', 'errors'));
     }
 
     public function verifyCode(string $method): void
@@ -38,15 +73,18 @@ final class PasswordResetController
         }
 
         $errors = [];
+        $code = '';
         if ($method === 'POST') {
             requireCsrf();
             $code = requestText($_POST, 'code');
             if (strlen($code) > 32) {
                 $code = '';
             }
-            $verifiedCodeHash = $this->passwordResets->verifyCode($emailHash, $code);
+            $verifiedCodeHash = $code === '' ? null : $this->passwordResets->verifyCode($emailHash, $code);
             if ($verifiedCodeHash === null) {
-                $errors['code'] = 'Ce code n’est pas valide ou a expiré. Demande un nouveau code.';
+                $errors['code'] = $code === ''
+                    ? 'Le code de vérification est obligatoire.'
+                    : 'Ce code n’est pas valide ou a expiré. Demande un nouveau code.';
                 http_response_code(422);
             } else {
                 $_SESSION['password_reset_verified_hash'] = $verifiedCodeHash;
@@ -56,7 +94,8 @@ final class PasswordResetController
             }
         }
 
-        render('front/password-code', 'Saisir le code', compact('errors'));
+        $channel = requestText($_SESSION, 'password_reset_channel') ?: 'email';
+        render('front/password-code', 'Saisir le code', compact('errors', 'channel', 'code'));
     }
 
     public function setNewPassword(string $method): void
@@ -81,9 +120,13 @@ final class PasswordResetController
             $password = requestText($_POST, 'password');
             $confirmation = requestText($_POST, 'password_confirm');
             if (!$this->validPassword($password)) {
-                $errors['password'] = 'Choisis un mot de passe d’au moins 8 caractères et de 72 octets maximum.';
+                $errors['password'] = $password === ''
+                    ? 'Le nouveau mot de passe est obligatoire.'
+                    : 'Choisis un mot de passe d’au moins 8 caractères et de 72 octets maximum.';
             }
-            if ($password !== $confirmation) {
+            if ($confirmation === '') {
+                $errors['password_confirm'] = 'La confirmation du mot de passe est obligatoire.';
+            } elseif ($password !== $confirmation) {
                 $errors['password_confirm'] = 'Les deux mots de passe doivent être identiques.';
             }
 

@@ -1,12 +1,16 @@
 <?php
 $onDashboard = $section === 'dashboard';
+$searchAction = $section === 'medical' ? 'medical' : ($section === 'blocked-users' ? 'blocked-users' : 'users');
 $navigation = [
-    ['grid', 'Tableau de bord', url('admin'), $onDashboard],
-    ['users', 'Patients', url('admin') . '#patients', false],
-    ['calendar', 'Rendez-vous', url('admin') . '#planning', false],
-    ['layers', 'Services', url('admin', ['q' => 'Radiologie']) . '#planning', false],
-    ['route', 'Coordination', url('admin') . '#coordination', false],
-    ['settings', 'Utilisateurs', url('users'), !$onDashboard],
+    ['grid', 'Tableau de bord', url('admin'), $section === 'dashboard'],
+    ['users', 'Gestion des utilisateurs', url('users'), in_array($section, ['users', 'user-create', 'user-edit', 'user-details'], true)],
+    ['plus', 'Ajouter un utilisateur', url('user-create'), $section === 'user-create'],
+    ['layers', 'Statistiques', url('statistics'), $section === 'statistics'],
+    ['lock', 'Utilisateurs bloqués', url('blocked-users'), $section === 'blocked-users'],
+    ['user', 'Profil administrateur', url('admin-profile'), $section === 'admin-profile'],
+    ['settings', 'Paramètres', url('admin-settings'), $section === 'settings'],
+    ['route', 'Coordination médicale', url('medical'), $section === 'medical'],
+    ['calendar', 'Planning médical', url('medical') . '#planning', false],
 ];
 ?>
 <!doctype html>
@@ -17,6 +21,7 @@ $navigation = [
     <title><?= e($title) ?> · Répit Santé</title>
     <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/style.css')) ?>">
     <script src="<?= e(assetUrl('Views/assets/js/dashboard.js')) ?>" defer></script>
+    <script src="<?= e(assetUrl('Views/assets/js/validation.js')) ?>" defer></script>
 </head>
 <body class="admin-body">
     <aside class="sidebar">
@@ -36,20 +41,20 @@ $navigation = [
         <header class="admin-header">
             <div class="page-heading">
                 <h1><?= e($title) ?></h1>
-                <p><?= $onDashboard ? 'Suivi des rendez-vous et des parcours' : 'Comptes et droits d’accès' ?></p>
+                <p><?= $onDashboard ? 'Vue générale et suivi des utilisateurs' : ($section === 'medical' ? 'Coordination et planning médical' : 'Gestion des comptes et des droits d’accès') ?></p>
             </div>
             <div class="top-controls">
-                <?php if ($onDashboard || isset($query)): ?>
+                <?php if (isset($query)): ?>
                     <form class="search" action="index.php" method="get" role="search">
-                        <input type="hidden" name="action" value="<?= $onDashboard ? 'admin' : 'users' ?>">
+                        <input type="hidden" name="action" value="<?= e($searchAction) ?>">
                         <button type="submit" aria-label="Lancer la recherche"><?php $icon('search'); ?></button>
-                        <input type="search" name="q" aria-label="<?= $onDashboard ? 'Rechercher un patient ou un rendez-vous' : 'Rechercher un utilisateur' ?>" placeholder="<?= $onDashboard ? 'Rechercher un patient, un rendez-vous…' : 'Rechercher un utilisateur…' ?>" value="<?= e($query ?? '') ?>" maxlength="150">
+                        <input type="search" name="q" aria-label="<?= $onDashboard ? 'Rechercher un parcours médical' : 'Rechercher un utilisateur' ?>" placeholder="<?= $onDashboard ? 'Rechercher un parcours médical…' : 'Rechercher un utilisateur…' ?>" value="<?= e($query ?? '') ?>" maxlength="150">
                     </form>
                 <?php endif; ?>
                 <details class="account-menu">
                     <summary>
                         <img src="<?= e(assetUrl('Views/assets/img/avatar.png')) ?>" alt="" width="58" height="58">
-                        <span>Administrateur</span>
+                        <span><?= e($account->getFullName()) ?></span>
                         <?php $icon('down'); ?>
                     </summary>
                     <div class="account-dropdown">

@@ -21,7 +21,7 @@
         <?php endforeach; ?>
     </ol>
 
-    <form class="message-reply-form" method="post" action="<?= e(url('message-send')) ?>">
+    <form class="message-reply-form" method="post" action="<?= e(url('message-send')) ?>" data-validate>
         <?php require __DIR__ . '/../layouts/csrf.php'; ?>
         <input type="hidden" name="id" value="<?= e((string) $conversation['id']) ?>">
         <label for="reply-body">Votre message</label>

@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+function passwordResetEmailConfigured(): bool
+{
+    $from = getenv('REPIT_MAIL_FROM');
+    if ($from === false || trim($from) === '') {
+        $from = (string) ini_get('sendmail_from');
+    }
+    return function_exists('mail') && filter_var($from, FILTER_VALIDATE_EMAIL) !== false;
+}
+
 function sendPasswordResetCode(string $email, string $code): bool
 {
     $from = getenv('REPIT_MAIL_FROM');

@@ -19,8 +19,7 @@
 }
 .profile-edit-form { display: grid; gap: 9px; }
 .profile-edit-form > label { margin-top: 5px; font-weight: 700; }
-.profile-edit-form > input[type="file"],
-.profile-edit-form > input[type="tel"] {
+.profile-edit-form > input:not([type="checkbox"]) {
     width: 100%;
     min-height: 43px;
     padding: 9px 12px;

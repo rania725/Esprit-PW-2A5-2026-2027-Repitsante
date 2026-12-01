@@ -1,7 +1,7 @@
 <section class="form-card">
     <h1>Connexion</h1>
     <?php if (isset($errors['general'])): ?><p class="error" role="alert"><?= e($errors['general']) ?></p><?php endif; ?>
-    <form class="form-grid" method="post" action="<?= e(url('login')) ?>">
+    <form class="form-grid" method="post" action="<?= e(url('login')) ?>" data-validate>
         <?php require __DIR__ . '/../layouts/csrf.php'; ?>
         <label for="email">Adresse e-mail</label>
         <input required id="email" name="email" type="email" autocomplete="username" maxlength="150" value="<?= e($email) ?>"<?= isset($errors['email']) ? ' aria-invalid="true" aria-describedby="email-error"' : '' ?>>

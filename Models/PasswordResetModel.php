@@ -9,18 +9,21 @@ final class PasswordResetModel
     private const IP_REQUEST_LIMIT = 10;
     private const MAX_CODE_ATTEMPTS = 5;
 
-    public static function emailHash(string $email): string
+    public static function emailHash(string $email, string $channel = 'email'): string
     {
         $normalized = strlen($email) <= 150 ? strtolower(trim($email)) : '';
-        return hash('sha256', $normalized);
+        return hash('sha256', $channel === 'email' ? $normalized : $channel . ':' . $normalized);
     }
 
-    public function issueCode(string $email, string $ip): ?array
+    public function issueCode(string $email, string $ip, string $channel = 'email'): ?array
     {
         $normalizedEmail = strtolower(trim($email));
         $validEmail = strlen($normalizedEmail) <= 150
             && filter_var($normalizedEmail, FILTER_VALIDATE_EMAIL) !== false;
-        $emailHash = self::emailHash($email);
+        if (!in_array($channel, ['email', 'sms'], true)) {
+            return null;
+        }
+        $emailHash = self::emailHash($email, $channel);
         $ipHash = hash('sha256', $ip);
         $database = Database::getConnection();
 
@@ -71,7 +74,7 @@ final class PasswordResetModel
                 return null;
             }
 
-            $statement = $database->prepare('SELECT id, email FROM users WHERE email = ? LIMIT 1 FOR UPDATE');
+            $statement = $database->prepare('SELECT id, email, phone FROM users WHERE email = ? LIMIT 1 FOR UPDATE');
             $statement->execute([$normalizedEmail]);
             $user = $statement->fetch();
 
@@ -110,6 +113,7 @@ final class PasswordResetModel
             $cooldownAge = $request['cooldown_age'];
             if (
                 !$user
+                || ($channel === 'sms' && trim((string) ($user['phone'] ?? '')) === '')
                 || $requestCount > self::EMAIL_REQUEST_LIMIT
                 || ($cooldownAge !== null && (int) $cooldownAge < 60)
             ) {
@@ -128,13 +132,28 @@ final class PasswordResetModel
             $statement->execute([$codeHash, (int) $request['id']]);
             $database->commit();
 
-            return ['email' => (string) $user['email'], 'code' => $code];
+            return [
+                'email' => (string) $user['email'],
+                'phone' => (string) ($user['phone'] ?? ''),
+                'channel' => $channel,
+                'email_hash' => $emailHash,
+                'code' => $code,
+            ];
         } catch (Throwable $exception) {
             if ($database->inTransaction()) {
                 $database->rollBack();
             }
             throw $exception;
         }
+    }
+
+    public function invalidateCode(string $emailHash): void
+    {
+        $statement = Database::getConnection()->prepare(
+            'UPDATE password_reset_requests SET code_hash = NULL, expires_at = CURRENT_TIMESTAMP
+            WHERE email_hash = ? AND used_at IS NULL'
+        );
+        $statement->execute([$emailHash]);
     }
 
     public function verifyCode(string $emailHash, string $code): ?string

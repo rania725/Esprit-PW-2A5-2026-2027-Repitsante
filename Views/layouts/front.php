@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> · Répit Santé</title>
     <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/style.css')) ?>">
+    <script src="<?= e(assetUrl('Views/assets/js/validation.js')) ?>" defer></script>
     <?php if (($section ?? '') === 'messages'): ?>
         <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/messaging.css')) ?>">
     <?php endif; ?>
