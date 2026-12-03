@@ -1,0 +1,6 @@
+<?php $title = 'Mes ordonnances'; ?>
+<div class="page-heading"><div><span class="eyebrow">MON ESPACE</span><h1>Mes ordonnances</h1><p>Les prescriptions sont en lecture seule. Contactez un professionnel pour toute question.</p></div></div>
+<?php if (!$prescriptions): ?><div class="empty-state card"><h2>Aucune ordonnance</h2><p>Il n’y a pas d’ordonnance fictive associée à votre compte.</p></div>
+<?php else: ?><div class="card table-card"><div class="table-wrap"><table><thead><tr><th>Ordonnance</th><th>Date</th><th>Médicaments</th><th>Fiche médicale</th><th>Actions</th></tr></thead><tbody>
+<?php foreach ($prescriptions as $prescription): ?><tr><td>#<?= e($prescription['id_ordonnance']) ?></td><td><?= e($prescription['date']) ?></td><td><?= e($prescription['medicaments']) ?></td><td>#<?= e($prescription['id_fiche']) ?> · <?= e($prescription['type_sanguin']) ?></td><td class="table-actions"><a class="button button-outline button-small" href="<?= e(url('my-prescription-detail', ['id' => $prescription['id_ordonnance']])) ?>">Consulter</a><a class="button button-soft button-small" href="<?= e(url('download-prescription', ['id' => $prescription['id_ordonnance']])) ?>">Télécharger PDF</a></td></tr><?php endforeach; ?>
+</tbody></table></div></div><?php endif; ?>

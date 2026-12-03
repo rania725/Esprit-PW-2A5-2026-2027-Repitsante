@@ -1,0 +1,13 @@
+<?php $title = $editing ? 'Modifier une fiche' : 'Ajouter une fiche'; $activePage = 'records'; ?>
+<div class="page-heading"><div><a class="back-link" href="<?= e(url('records')) ?>">← Fiches médicales</a><span class="eyebrow">GESTION MÉDICALE</span><h1><?= $editing ? 'Modifier la fiche médicale' : 'Ajouter une fiche médicale' ?></h1></div></div>
+<form class="card form-card form-validation" method="post" action="<?= e(url($editing ? 'record-update' : 'record-save', $editing ? ['id' => $record['id_fiche']] : [])) ?>" novalidate>
+    <?= csrf_field() ?>
+    <div class="form-grid">
+        <div class="field"><label for="type_sanguin">Groupe sanguin <span>*</span></label><select id="type_sanguin" name="type_sanguin" required><option value="">Choisir...</option><?php foreach (allowed_blood_types() as $blood): ?><option value="<?= e($blood) ?>" <?= ($record['type_sanguin'] ?? '') === $blood ? 'selected' : '' ?>><?= e($blood) ?></option><?php endforeach; ?></select><small class="field-error"><?= e($errors['type_sanguin'] ?? '') ?></small></div>
+        <div class="field"><label for="id_user">Identifiant utilisateur fictif <span>*</span></label><select id="id_user" name="id_user" required><option value="">Choisir un profil...</option><option value="9001" <?= (string) ($record['id_user'] ?? '') === '9001' ? 'selected' : '' ?>>9001 — Patient de démonstration 1</option><option value="9002" <?= (string) ($record['id_user'] ?? '') === '9002' ? 'selected' : '' ?>>9002 — Patient de démonstration 2</option></select><small class="field-error"><?= e($errors['id_user'] ?? '') ?></small></div>
+        <div class="field"><label for="date">Date de la fiche <span>*</span></label><input type="date" id="date" name="date" value="<?= e($record['date']) ?>" max="<?= e(date('Y-m-d')) ?>" required><small class="field-error"><?= e($errors['date'] ?? '') ?></small></div>
+        <div class="field field-wide"><label for="maladies">Maladies / antécédents <span>*</span></label><textarea id="maladies" name="maladies" rows="3" required><?= e($record['maladies']) ?></textarea><small class="field-error"><?= e($errors['maladies'] ?? '') ?></small></div>
+        <div class="field field-wide"><label for="description">Description <span>*</span></label><textarea id="description" name="description" rows="5" required><?= e($record['description']) ?></textarea><small class="field-error"><?= e($errors['description'] ?? '') ?></small></div>
+    </div>
+    <div class="form-actions"><a class="button button-outline" href="<?= e(url('records')) ?>">Annuler</a><button class="button button-primary" type="submit"><?= $editing ? 'Enregistrer les modifications' : 'Créer la fiche' ?></button></div>
+</form>
