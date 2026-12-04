@@ -1,181 +1,158 @@
 <?php
 declare(strict_types=1);
 
-session_set_cookie_params([
-    'httponly' => true,
-    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    'samesite' => 'Lax',
-]);
-session_start();
-header('Cache-Control: no-store, private');
-header('Pragma: no-cache');
-header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: same-origin');
-
+require_once __DIR__ . '/config/http.php';
 require_once __DIR__ . '/config/database.php';
-require_once __DIR__ . '/config/demo.php';
-require_once __DIR__ . '/config/helpers.php';
-require_once __DIR__ . '/config/PdfDownload.php';
-require_once __DIR__ . '/models/MedicalRecord.php';
-require_once __DIR__ . '/models/Prescription.php';
-require_once __DIR__ . '/controller/AuthController.php';
-require_once __DIR__ . '/controller/MedicalController.php';
-require_once __DIR__ . '/controller/PrescriptionController.php';
-require_once __DIR__ . '/controller/DashboardController.php';
+require_once __DIR__ . '/Models/UserModel.php';
+require_once __DIR__ . '/Models/MessagingModel.php';
+require_once __DIR__ . '/Models/PasswordResetModel.php';
+require_once __DIR__ . '/Controller/AuthController.php';
+require_once __DIR__ . '/Controller/DashboardController.php';
+require_once __DIR__ . '/Controller/MessagingController.php';
+require_once __DIR__ . '/Controller/PasswordResetController.php';
+require_once __DIR__ . '/config/mailer.php';
+require_once __DIR__ . '/config/sms.php';
 
-if (!demo_sessions_enabled() && isset($_SESSION['demo_role'])) {
-    unset($_SESSION['demo_role'], $_SESSION['demo_user_id']);
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header("Content-Security-Policy: default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
+header('Cache-Control: no-store');
+
+startSession();
+
+$action = requestText($_GET, 'action') ?: 'home';
+$method = $_SERVER['REQUEST_METHOD'];
+$routes = [
+    'home' => ['GET'],
+    'register' => ['GET', 'POST'],
+    'login' => ['GET', 'POST'],
+    'password-forgot' => ['GET', 'POST'],
+    'password-code' => ['GET', 'POST'],
+    'password-new' => ['GET', 'POST'],
+    'dashboard' => ['GET', 'POST'],
+    'profile-edit' => ['GET', 'POST'],
+    'password-change' => ['GET', 'POST'],
+    'profile-photo' => ['GET'],
+    'messages' => ['GET'],
+    'message-new' => ['GET', 'POST'],
+    'conversation' => ['GET'],
+    'message-send' => ['POST'],
+    'logout' => ['POST'],
+    'admin' => ['GET'],
+    'medical' => ['GET'],
+    'users' => ['GET'],
+    'blocked-users' => ['GET'],
+    'user-details' => ['GET'],
+    'statistics' => ['GET'],
+    'admin-profile' => ['GET'],
+    'admin-settings' => ['GET'],
+    'user-block' => ['POST'],
+    'user-unblock' => ['POST'],
+    'user-create' => ['GET', 'POST'],
+    'user-edit' => ['GET', 'POST'],
+    'user-delete' => ['GET', 'POST'],
+];
+
+if (!isset($routes[$action])) {
+    errorPage(404, 'Cette page n’existe pas.');
+}
+if (!in_array($method, $routes[$action], true)) {
+    header('Allow: ' . implode(', ', $routes[$action]));
+    errorPage(405, 'Ouvre cette action depuis son formulaire.');
 }
 
-$page = is_string($_GET['page'] ?? null) ? $_GET['page'] : 'home';
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-
 try {
-    if ($page === 'home' && $method === 'GET') {
-        render('front/home', [], 'front');
-        exit;
-    }
+    $controller = new AuthController();
 
-    $auth = new AuthController();
-    if ($page === 'demo-login' && $method === 'POST') {
-        $auth->login();
-    }
-    if ($page === 'logout' && $method === 'POST') {
-        $auth->logout();
-    }
-
-    $patientPages = ['my-record', 'my-record-detail', 'my-prescriptions', 'my-prescription-detail', 'download-prescription'];
-    $doctorPages = [
-        'statistics', 'records', 'record-detail', 'record-create', 'record-edit',
-        'record-save', 'record-update', 'record-delete', 'prescriptions', 'prescription-detail',
-        'prescription-create', 'prescription-edit', 'prescription-save', 'prescription-update',
-        'prescription-delete',
-    ];
-    if (in_array($page, $patientPages, true)) {
-        require_role('patient');
-    } elseif ($page === 'dashboard') {
-        require_any_role(['admin', 'doctor']);
-    } elseif (in_array($page, $doctorPages, true)) {
-        require_role('doctor');
-    }
-
-    if ($page === 'dashboard' && ($_SESSION['demo_role'] ?? null) === 'admin') {
-        (new DashboardController())->show();
-        exit;
-    }
-
-    $db = Database::connection();
-    $records = new MedicalRecord($db);
-    $prescriptions = new Prescription($db);
-    $medicalController = new MedicalController($records, $prescriptions);
-    $prescriptionController = new PrescriptionController($prescriptions, $records);
-    $dashboardController = new DashboardController($records, $prescriptions);
-
-    switch ($page) {
-        case 'my-record':
-            $medicalController->myRecord();
+    switch ($action) {
+        case 'home':
+            $controller->home();
             break;
-        case 'my-record-detail':
-            require_role('patient');
-            $ownRecord = $records->findForUser((int) $_SESSION['demo_user_id']);
-            if (!$ownRecord) {
-                http_response_code(404);
-                render('shared/not_found', ['message' => 'Aucune fiche medicale associee a ce compte.'], 'front');
-            } else {
-                $medicalController->show((int) $ownRecord['id_fiche'], true);
-            }
+        case 'register':
+            $controller->register($method);
             break;
-        case 'my-prescriptions':
-            $prescriptionController->myPrescriptions();
+        case 'login':
+            $controller->login($method);
             break;
-        case 'my-prescription-detail':
-            $prescriptionController->show((int) ($_GET['id'] ?? 0), true);
+        case 'password-forgot':
+            (new PasswordResetController())->requestCode($method);
             break;
-        case 'download-prescription':
-            $prescriptionController->download((int) ($_GET['id'] ?? 0));
+        case 'password-code':
+            (new PasswordResetController())->verifyCode($method);
+            break;
+        case 'password-new':
+            (new PasswordResetController())->setNewPassword($method);
             break;
         case 'dashboard':
-            $dashboardController->show();
+            $controller->dashboard($method);
+            break;
+        case 'profile-edit':
+            $controller->editProfile($method);
+            break;
+        case 'password-change':
+            $controller->changePassword($method);
+            break;
+        case 'profile-photo':
+            $controller->profilePhoto();
+            break;
+        case 'messages':
+            (new MessagingController($controller))->inbox();
+            break;
+        case 'message-new':
+            (new MessagingController($controller))->newMessage($method);
+            break;
+        case 'conversation':
+            (new MessagingController($controller))->conversation();
+            break;
+        case 'message-send':
+            (new MessagingController($controller))->sendMessage();
+            break;
+        case 'logout':
+            $controller->logout();
+            break;
+        case 'admin':
+            $user = $controller->requireRole('admin');
+            (new DashboardController())->show($user);
+            break;
+        case 'medical':
+            $user = $controller->requireRole('admin');
+            (new DashboardController())->medical($user, searchQuery());
             break;
         case 'statistics':
-            $dashboardController->statistics();
+            $user = $controller->requireRole('admin');
+            (new DashboardController())->statistics($user);
             break;
-        case 'records':
-            $medicalController->index();
+        case 'users':
+            $controller->users(false);
             break;
-        case 'record-detail':
-            $medicalController->show((int) ($_GET['id'] ?? 0));
+        case 'blocked-users':
+            $controller->users(true);
             break;
-        case 'record-create':
-            $medicalController->form();
+        case 'user-details':
+            $controller->userDetails();
             break;
-        case 'record-edit':
-            $medicalController->form((int) ($_GET['id'] ?? 0));
+        case 'admin-profile':
+            $controller->adminProfile();
             break;
-        case 'record-save':
-            if ($method !== 'POST') {
-                http_response_code(405);
-                exit('Methode non autorisee.');
-            }
-            $medicalController->save();
+        case 'admin-settings':
+            $controller->adminSettings();
             break;
-        case 'record-update':
-            if ($method !== 'POST') {
-                http_response_code(405);
-                exit('Methode non autorisee.');
-            }
-            $medicalController->save((int) ($_GET['id'] ?? 0));
+        case 'user-block':
+            $controller->setUserBlocked(true);
             break;
-        case 'record-delete':
-            if ($method !== 'POST') {
-                http_response_code(405);
-                exit('Methode non autorisee.');
-            }
-            $medicalController->delete();
+        case 'user-unblock':
+            $controller->setUserBlocked(false);
             break;
-        case 'prescriptions':
-            $prescriptionController->index();
+        case 'user-create':
+        case 'user-edit':
+            $controller->saveUser($method, $action === 'user-edit');
             break;
-        case 'prescription-detail':
-            $prescriptionController->show((int) ($_GET['id'] ?? 0));
+        case 'user-delete':
+            $controller->deleteUser($method);
             break;
-        case 'prescription-create':
-            $prescriptionController->form();
-            break;
-        case 'prescription-edit':
-            $prescriptionController->form((int) ($_GET['id'] ?? 0));
-            break;
-        case 'prescription-save':
-            if ($method !== 'POST') {
-                http_response_code(405);
-                exit('Methode non autorisee.');
-            }
-            $prescriptionController->save();
-            break;
-        case 'prescription-update':
-            if ($method !== 'POST') {
-                http_response_code(405);
-                exit('Methode non autorisee.');
-            }
-            $prescriptionController->save((int) ($_GET['id'] ?? 0));
-            break;
-        case 'prescription-delete':
-            if ($method !== 'POST') {
-                http_response_code(405);
-                exit('Methode non autorisee.');
-            }
-            $prescriptionController->delete();
-            break;
-        default:
-            http_response_code(404);
-            render('shared/not_found', ['message' => 'Page introuvable.'], 'front');
     }
 } catch (PDOException $exception) {
-    error_log('Repit Sante medical database error: ' . $exception->getMessage());
-    http_response_code(503);
-    render('shared/database_error', [], 'front');
-} catch (Throwable $exception) {
-    error_log('Repit Sante medical application error: ' . $exception->getMessage());
-    http_response_code(500);
-    render('shared/application_error', [], 'front');
+    error_log($exception->getMessage());
+    errorPage(503, 'Vérifie que MySQL est démarré et que le fichier SQL de Répit Santé a été importé.');
 }
