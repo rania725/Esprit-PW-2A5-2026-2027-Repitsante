@@ -12,16 +12,16 @@ header('Pragma: no-cache');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/config/demo.php';
 require_once __DIR__ . '/config/helpers.php';
 require_once __DIR__ . '/config/PdfDownload.php';
-require_once __DIR__ . '/models/MedicalRecord.php';
-require_once __DIR__ . '/models/Prescription.php';
-require_once __DIR__ . '/controller/AuthController.php';
-require_once __DIR__ . '/controller/MedicalController.php';
-require_once __DIR__ . '/controller/PrescriptionController.php';
-require_once __DIR__ . '/controller/DashboardController.php';
+require_once __DIR__ . '/models/FicheMedicale.php';
+require_once __DIR__ . '/models/Ordonnance.php';
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/FicheMedicaleController.php';
+require_once __DIR__ . '/controllers/OrdonnanceController.php';
+require_once __DIR__ . '/controllers/DashboardController.php';
 
 if (!demo_sessions_enabled() && isset($_SESSION['demo_role'])) {
     unset($_SESSION['demo_role'], $_SESSION['demo_user_id']);
@@ -32,7 +32,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 try {
     if ($page === 'home' && $method === 'GET') {
-        render('front/home', [], 'front');
+        render('FrontOffice/home', [], 'front');
         exit;
     }
 
@@ -59,17 +59,14 @@ try {
         require_role('doctor');
     }
 
+    $medicalController = new FicheMedicaleController();
+    $prescriptionController = new OrdonnanceController();
+    $dashboardController = new DashboardController($medicalController, $prescriptionController);
+
     if ($page === 'dashboard' && ($_SESSION['demo_role'] ?? null) === 'admin') {
-        (new DashboardController())->show();
+        $dashboardController->show();
         exit;
     }
-
-    $db = Database::connection();
-    $records = new MedicalRecord($db);
-    $prescriptions = new Prescription($db);
-    $medicalController = new MedicalController($records, $prescriptions);
-    $prescriptionController = new PrescriptionController($prescriptions, $records);
-    $dashboardController = new DashboardController($records, $prescriptions);
 
     switch ($page) {
         case 'my-record':
@@ -77,7 +74,7 @@ try {
             break;
         case 'my-record-detail':
             require_role('patient');
-            $ownRecord = $records->findForUser((int) $_SESSION['demo_user_id']);
+            $ownRecord = $medicalController->getFicheMedicaleByUserId((int) $_SESSION['demo_user_id']);
             if (!$ownRecord) {
                 http_response_code(404);
                 render('shared/not_found', ['message' => 'Aucune fiche medicale associee a ce compte.'], 'front');
@@ -86,7 +83,7 @@ try {
             }
             break;
         case 'my-prescriptions':
-            $prescriptionController->myPrescriptions();
+            $prescriptionController->myOrdonnances();
             break;
         case 'my-prescription-detail':
             $prescriptionController->show((int) ($_GET['id'] ?? 0), true);
