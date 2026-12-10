@@ -173,6 +173,21 @@ h1 { margin-bottom: 10px; font-size: clamp(29px, 4vw, 42px); line-height: 1.17; 
 .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .detail-card { padding: 23px; }
 .detail-card h2 { margin-bottom: 17px; font-size: 17px; }
+.ai-summary-card { margin-top: 20px; padding: 24px; }
+.ai-summary-intro h2 { margin: 0 0 6px; font-size: 20px; }
+.ai-summary-intro > p { max-width: 760px; margin-bottom: 17px; color: var(--muted); font-size: 13px; }
+.ai-summary-form { display: grid; justify-items: start; gap: 14px; }
+.ai-summary-consent { display: flex; align-items: flex-start; gap: 10px; color: #526078; font-size: 13px; }
+.ai-summary-consent input { width: 18px; min-height: 18px; flex: 0 0 18px; margin: 2px 0 0; accent-color: var(--pink); }
+.ai-summary-result { margin-top: 22px; padding: 19px; background: #fff8fc; border: 1px solid var(--line); border-radius: 12px; }
+.ai-summary-result-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ai-summary-result-heading h3 { margin: 0 0 10px; color: var(--ink); font-size: 16px; }
+.ai-summary-badge { padding: 5px 9px; color: #775f25; background: #fff3d4; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.ai-summary-badge-validated { color: #17684d; background: #e9f7ef; }
+.ai-summary-result p, .ai-summary-result li { color: #526078; font-size: 13px; overflow-wrap: anywhere; }
+.ai-summary-result h4 { margin: 15px 0 6px; color: var(--ink); font-size: 13px; }
+.ai-summary-result ul { margin: 0 0 14px; padding-left: 20px; }
+.ai-summary-result .ai-summary-disclaimer { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #f1d8e4; font-size: 11px; }
 .detail-list { margin: 0; }
 .detail-list > div { padding: 12px 0; display: grid; grid-template-columns: minmax(120px, .7fr) 1.3fr; gap: 15px; border-bottom: 1px solid #edf1f0; }
 .detail-list > div:last-child { border-bottom: 0; }
@@ -220,6 +235,21 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); box-shado
 .notice-success { color: #17684d; background: #e9f7ef; border: 1px solid #ccebd8; }
 .notice-error { color: #a23838; background: #fff0ef; border: 1px solid #f4d4d2; }
 .notice-warning { color: #775f25; background: #fff8e6; border: 1px solid #f1e4bc; }
+.medicine-search-panel { margin-bottom: 18px; padding: 18px; background: #fff8fc; border: 1px solid var(--line); border-radius: 12px; }
+.medicine-search-panel h2 { margin: 0 0 6px; color: var(--ink); font-size: 17px; }
+.medicine-search-panel > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.medicine-search-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.medicine-search-controls label { display: grid; gap: 6px; color: #3b5554; font-size: 12px; font-weight: 700; }
+.medicine-search-controls .button { min-height: 41px; }
+.medicine-search-status { min-height: 18px; margin: 10px 0 !important; color: var(--muted); font-size: 12px !important; }
+.medicine-results { display: grid; gap: 10px; }
+.medicine-result { padding: 14px; background: white; border: 1px solid var(--line); border-radius: 10px; }
+.medicine-result h3 { margin: 0 0 8px; color: var(--ink); font-size: 15px; }
+.medicine-result p { margin: 5px 0; color: #526078; font-size: 12px; overflow-wrap: anywhere; }
+.medicine-result-details { margin: 10px 0; color: #526078; font-size: 12px; }
+.medicine-result-details summary { color: var(--teal-dark); cursor: pointer; font-weight: 700; }
+.medicine-result-details-content { padding: 8px 0 0; }
+.medicine-result > a { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; }
 .stats-grid { margin-bottom: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .stat-card { min-height: 158px; padding: 20px; display: grid; grid-template-columns: 48px 1fr; grid-template-rows: auto auto auto; column-gap: 13px; align-content: start; }
 .stat-card .stat-icon { grid-row: 1 / 4; width: 45px; height: 45px; margin: 0; }
@@ -308,6 +338,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); box-shado
     .filter-bar { align-items: stretch; flex-wrap: wrap; }
     .filter-bar input, .filter-bar select { flex-basis: 100%; }
     .form-grid { grid-template-columns: 1fr; }
+    .medicine-search-controls { grid-template-columns: 1fr; }
+    .medicine-search-controls .button { width: 100%; }
+    .ai-summary-card { padding: 18px; }
+    .ai-summary-result-heading { align-items: flex-start; flex-direction: column; gap: 0; }
     .field-wide { grid-column: auto; }
     .admin-header { padding: 0 14px; }
     .admin-label { display: none; }

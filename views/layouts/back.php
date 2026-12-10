@@ -19,7 +19,7 @@
     ?>
     <title><?= e($pageTitles[$currentPage] ?? 'Gestion médicale') ?> | Répit Santé</title>
     <link rel="stylesheet" href="views/assets/css/app.css?v=<?= filemtime(__DIR__ . '/../assets/css/app.css') ?>">
-    <script src="views/assets/js/app.js" defer></script>
+    <script src="views/assets/js/app.js?v=<?= filemtime(__DIR__ . '/../assets/js/app.js') ?>" defer></script>
 </head>
 <body class="back-layout">
 <header class="admin-header workspace-header">

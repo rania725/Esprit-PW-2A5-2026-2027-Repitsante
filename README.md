@@ -20,7 +20,33 @@ Le logo fourni est intégré sous `views/assets/img/repit-sante-logo.png`. Le lo
 3. Vérifier les paramètres MySQL dans `config.php` (par défaut : hôte `127.0.0.1`, utilisateur `root`, mot de passe vide).
 4. Ouvrir `http://localhost/fichemedical/`.
 
-Le projet nécessite PHP 8.1+ avec PDO MySQL. Les erreurs techniques sont inscrites dans le journal PHP, tandis que les pages affichent un message non sensible.
+Le projet nécessite PHP 8.1+ avec PDO MySQL et cURL pour les appels API. Les erreurs techniques sont inscrites dans le journal PHP, tandis que les pages affichent un message non sensible.
+
+## API externes optionnelles
+
+Les appels externes sont effectués côté PHP, jamais depuis le navigateur avec une clé privée. Aucune clé n’est enregistrée dans le dépôt. Définir les variables d’environnement côté serveur puis redémarrer Apache dans XAMPP; on peut aussi configurer `SetEnv NOM_DE_VARIABLE "valeur"` dans un fichier de configuration Apache local, hors du dépôt et avec des permissions limitées.
+
+### Recherche de médicaments openFDA
+
+1. Obtenir gratuitement une clé depuis la page officielle [openFDA Authentication](https://open.fda.gov/apis/authentication/).
+2. Définir `OPENFDA_API_KEY` côté serveur.
+3. En tant que Médecin, ouvrir **Ajouter une ordonnance**, saisir au moins deux caractères dans la recherche openFDA et lancer la recherche.
+
+Les noms commerciaux, substances actives, fabricant, indication et avertissements disponibles sont affichés comme références. Aucun résultat n’est copié automatiquement dans l’ordonnance et aucune posologie n’est générée. Les informations openFDA reflètent des étiquettes soumises aux États-Unis; elles ne remplacent pas la notice applicable localement ni l’avis du médecin.
+
+### Résumé Gemini
+
+1. Créer une clé dans [Google AI Studio](https://aistudio.google.com/apikey) et la restreindre à l’API Gemini/Generative Language.
+2. Définir `GEMINI_API_KEY` côté serveur.
+3. Ouvrir les détails d’une fiche avec le profil Médecin, confirmer qu’il s’agit uniquement de données fictives, générer puis relire et valider le résumé.
+
+Le modèle configuré est `gemini-3.5-flash-lite`; son quota gratuit et ses conditions peuvent varier selon le compte et le pays. La demande n’envoie à Google que les champs de santé de la fiche (groupe sanguin, antécédents déclarés, description et date), sans identifiant utilisateur, nom ni adresse e-mail. Ces données restent néanmoins des informations médicales : cette fonction est limitée aux comptes de démonstration 9001/9002 et ne doit pas être utilisée avec des données réelles. Le résumé est conservé dans la session du médecin uniquement; il n’est pas écrit en base et disparaît à la fin de la session ou lorsque la fiche est modifiée. Il ne pose aucun diagnostic et ne produit aucun traitement, prescription ou dosage. Une validation explicite du médecin est requise.
+
+Si une clé manque, cURL est désactivé, la connexion échoue ou une réponse API est invalide, l’application affiche une erreur et ne présente pas de résultat simulé. La recherche openFDA et le résumé Gemini nécessitent l’extension PHP cURL.
+
+### Brevo — différé
+
+Brevo n’est pas intégré dans cette version. Le schéma actuel ne contient ni adresse e-mail patient, ni échéance de rappel, ni état d’envoi permettant de planifier et dédoublonner les rappels. Aucune table ni modification du module User n’a été autorisée. Cette partie nécessitera une source d’adresses e-mail et une décision sur le stockage des échéances et des envois.
 
 ## Profils de test
 

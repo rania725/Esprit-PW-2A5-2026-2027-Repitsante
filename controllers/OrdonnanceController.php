@@ -129,6 +129,147 @@ class OrdonnanceController
         }
     }
 
+    public function searchMedicines(): never
+    {
+        $term = $_GET['q'] ?? '';
+        if (!is_string($term) || strlen($term) > 240) {
+            $this->jsonResponse(['error' => 'Saisissez un nom de médicament valide.'], 400);
+        }
+
+        $term = preg_replace('/[^\p{L}\p{N}\s-]/u', ' ', trim($term)) ?? '';
+        $term = trim(preg_replace('/\s+/u', ' ', $term) ?? '');
+        if (strlen($term) < 2) {
+            $this->jsonResponse(['error' => 'Saisissez au moins deux caractères.'], 400);
+        }
+
+        $apiKey = trim((string) getenv('OPENFDA_API_KEY'));
+        if ($apiKey === '') {
+            $this->jsonResponse(['error' => 'La recherche openFDA n’est pas configurée. Définissez OPENFDA_API_KEY côté serveur.'], 503);
+        }
+        if (!function_exists('curl_init')) {
+            $this->jsonResponse(['error' => 'La recherche openFDA est indisponible : l’extension PHP cURL est désactivée.'], 503);
+        }
+
+        $search = '(openfda.brand_name:"' . $term . '" OR openfda.generic_name:"' . $term . '")';
+        $url = 'https://api.fda.gov/drug/label.json?' . http_build_query([
+            'search' => $search,
+            'limit' => 5,
+        ], '', '&', PHP_QUERY_RFC3986);
+        $curl = curl_init($url);
+        if ($curl === false) {
+            $this->jsonResponse(['error' => 'Impossible de démarrer la recherche openFDA.'], 503);
+        }
+
+        $optionsSet = curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 12,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json',
+                'Authorization: Basic ' . base64_encode($apiKey . ':'),
+            ],
+        ]);
+        if (!$optionsSet) {
+            $curlError = curl_error($curl);
+            curl_close($curl);
+            error_log('OrdonnanceController searchMedicines cURL setup error: ' . $curlError);
+            $this->jsonResponse(['error' => 'Impossible de préparer la recherche openFDA.'], 503);
+        }
+        $body = curl_exec($curl);
+        $curlError = curl_error($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        curl_close($curl);
+
+        if ($body === false) {
+            error_log('OrdonnanceController searchMedicines cURL error: ' . $curlError);
+            $this->jsonResponse(['error' => 'Connexion à openFDA impossible. Vérifiez la connexion et réessayez.'], 502);
+        }
+
+        try {
+            $response = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            error_log('OrdonnanceController searchMedicines invalid JSON response.');
+            $this->jsonResponse(['error' => 'La réponse openFDA est invalide. Réessayez plus tard.'], 502);
+        }
+        if (!is_array($response)) {
+            error_log('OrdonnanceController searchMedicines non-object JSON response.');
+            $this->jsonResponse(['error' => 'La réponse openFDA ne peut pas être traitée.'], 502);
+        }
+
+        if ($status === 404 && ($response['error']['code'] ?? '') === 'NOT_FOUND') {
+            $this->jsonResponse(['items' => []], 200);
+        }
+        if ($status < 200 || $status >= 300) {
+            error_log('OrdonnanceController searchMedicines HTTP status: ' . $status);
+            $this->jsonResponse(['error' => 'openFDA a refusé la recherche (HTTP ' . $status . '). Vérifiez la clé API puis réessayez.'], 502);
+        }
+        if (!is_array($response['results'] ?? null)) {
+            error_log('OrdonnanceController searchMedicines missing results.');
+            $this->jsonResponse(['error' => 'La réponse openFDA ne contient pas de résultats exploitables.'], 502);
+        }
+
+        $items = [];
+        foreach (array_slice($response['results'], 0, 5) as $result) {
+            if (!is_array($result)) {
+                continue;
+            }
+            $openFda = is_array($result['openfda'] ?? null) ? $result['openfda'] : [];
+            $items[] = [
+                'brand_names' => $this->apiStrings($openFda['brand_name'] ?? []),
+                'active_ingredients' => array_values(array_unique(array_merge(
+                    $this->apiStrings($result['active_ingredient'] ?? []),
+                    $this->apiStrings($openFda['generic_name'] ?? [])
+                ))),
+                'manufacturers' => $this->apiStrings($openFda['manufacturer_name'] ?? []),
+                'purpose' => $this->apiStrings($result['purpose'] ?? []),
+                'indications' => $this->apiStrings($result['indications_and_usage'] ?? []),
+                'warnings' => $this->apiStrings($result['warnings'] ?? []),
+            ];
+        }
+
+        $this->jsonResponse(['items' => $items], 200);
+    }
+
+    private function apiStrings(mixed $value): array
+    {
+        if (is_string($value)) {
+            $value = [$value];
+        }
+        if (!is_array($value)) {
+            return [];
+        }
+
+        $items = [];
+        foreach (array_slice($value, 0, 2) as $item) {
+            if (!is_string($item)) {
+                continue;
+            }
+            $item = trim(preg_replace('/\s+/u', ' ', $item) ?? $item);
+            if (strlen($item) > 1800) {
+                $item = substr($item, 0, 1800);
+                while ($item !== '' && preg_match('//u', $item) !== 1) {
+                    $item = substr($item, 0, -1);
+                }
+                $item .= '…';
+            }
+            if ($item !== '') {
+                $items[] = $item;
+            }
+        }
+        return $items;
+    }
+
+    private function jsonResponse(array $data, int $status): never
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
     public function statisticsByMonth(): array
     {
         try {

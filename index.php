@@ -49,8 +49,26 @@ try {
         'statistics', 'records', 'record-detail', 'record-create', 'record-edit',
         'record-save', 'record-update', 'record-delete', 'prescriptions', 'prescription-detail',
         'prescription-create', 'prescription-edit', 'prescription-save', 'prescription-update',
-        'prescription-delete',
+        'prescription-delete', 'generate-summary', 'validate-summary',
     ];
+    if ($page === 'medicine-search') {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        if ($method !== 'GET') {
+            http_response_code(405);
+            header('Allow: GET');
+            echo json_encode(['error' => 'Méthode non autorisée.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        if (!demo_sessions_enabled() || ($_SESSION['demo_role'] ?? null) !== 'doctor') {
+            http_response_code(403);
+            echo json_encode(['error' => 'La recherche est réservée au médecin connecté.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $prescriptionController = new OrdonnanceController();
+        $prescriptionController->searchMedicines();
+    }
+
     if (in_array($page, $patientPages, true)) {
         require_role('patient');
     } elseif ($page === 'dashboard') {
@@ -102,6 +120,22 @@ try {
             break;
         case 'record-detail':
             $medicalController->show((int) ($_GET['id'] ?? 0));
+            break;
+        case 'generate-summary':
+            if ($method !== 'POST') {
+                http_response_code(405);
+                header('Allow: POST');
+                exit('Méthode non autorisée.');
+            }
+            $medicalController->generateSummary();
+            break;
+        case 'validate-summary':
+            if ($method !== 'POST') {
+                http_response_code(405);
+                header('Allow: POST');
+                exit('Méthode non autorisée.');
+            }
+            $medicalController->validateSummary();
             break;
         case 'record-create':
             $medicalController->form();
