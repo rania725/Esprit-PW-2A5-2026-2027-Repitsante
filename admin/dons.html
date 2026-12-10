@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demandes de don | Santé et bien-être inclusif</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="../assets/js/common.js" defer></script>
+  <script src="../assets/js/admin-dons.js" defer></script>
+</head>
+<body class="espace-back" data-api="../api.php">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<aside class="admin-sidebar"><a class="admin-brand" href="index.html"><img src="../assets/images-logo-repit-sante.jpg" alt="Répit Santé"></a><p class="sidebar-caption">ESPACE ADMINISTRATION</p><nav aria-label="Navigation administration"><a href="index.html">▦ <span>Tableau de bord</span></a><a href="index.html">▤ <span>Articles</span></a><a href="dons.html">♡ <span>Dons de sang</span></a><a href="commentaires.html">☷ <span>Commentaires</span></a><a href="connexion.html">↪ <span>Connexion</span></a><a href="../index.html">⌂ <span>Voir le site</span></a></nav><div class="sidebar-bottom">Répit Santé<br><small>Un parcours médical coordonné</small></div></aside><header class="admin-topbar"><div><span class="eyebrow">RÉPIT SANTÉ</span><strong>Administration</strong></div><div class="admin-top-actions"><a href="../index.html">Voir le site ↗</a><button type="button" id="police-moins" aria-label="Réduire la taille du texte">A−</button><button type="button" id="police-plus" aria-label="Agrandir la taille du texte">A+</button><button type="button" id="contraste" aria-pressed="false">Contraste</button></div></header>
+
+<main id="contenu" class="conteneur" data-lisible>
+<p id="message" class="message" role="status" hidden></p>
+
+<h1>Demandes de don de sang</h1>
+<nav class="filtres" id="filtres" aria-label="Filtrer par statut"></nav>
+<div id="liste"><p class="vide">Chargement…</p></div>
+
+</main>
+<footer class="admin-footer">Répit Santé · Espace administration</footer>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Article | Santé et bien-être inclusif</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/common.js" defer></script>
+  <script src="assets/js/front-article.js" defer></script>
+</head>
+<body class="espace-front" data-api="api.php">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"><span class="sr-only">Répit Santé</span></a><button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="index.html#articles">Articles</a><a href="dons.html">Dons de sang</a><a href="admin/index.html">Espace administration</a></nav></div><div class="access-tools"><button type="button" id="police-moins" aria-label="Réduire la taille du texte">A−</button><button type="button" id="police-plus" aria-label="Agrandir la taille du texte">A+</button><button type="button" id="contraste" aria-pressed="false">Contraste élevé</button><button type="button" id="lecture" aria-pressed="false">Écouter la page</button></div></header>
+
+<main id="contenu" class="conteneur" data-lisible>
+<p id="message" class="message" role="status" hidden></p>
+
+<p><a href="index.html">Retour aux articles</a></p>
+
+<article id="article"><p class="vide">Chargement…</p></article>
+
+<section id="commentaires" aria-labelledby="titre-commentaires"></section>
+
+<section id="commenter" aria-labelledby="titre-form" hidden>
+  <h2 id="titre-form">Ajouter un commentaire</h2>
+  <form id="form-commentaire" novalidate>
+    <div class="champ">
+      <label for="auteur">Votre prénom ou pseudo</label>
+      <input id="auteur" name="auteur" type="text" data-min="2" data-max="80"
+             data-nom="Le nom" aria-describedby="err-auteur" required>
+      <span class="erreur" id="err-auteur" role="alert"></span>
+    </div>
+    <div class="champ">
+      <label for="contenu">Votre commentaire</label>
+      <textarea id="contenu" name="contenu" rows="5" data-min="10" data-max="500"
+                data-nom="Le commentaire" aria-describedby="err-contenu compteur-contenu" required></textarea>
+      <span class="aide" id="compteur-contenu">0 / 500 caractères</span>
+      <span class="erreur" id="err-contenu" role="alert"></span>
+    </div>
+    <button class="bouton">Publier le commentaire</button>
+  </form>
+</section>
+
+</main>
+<footer class="site-footer"><div class="footer-inner"><a href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"></a><p>Un parcours médical coordonné, moins de déplacements.</p><p>Les informations de ce site ne remplacent pas l’avis d’un professionnel de santé.</p></div></footer>
+<!-- ancien pied masqué -->
+</body>
+</html>

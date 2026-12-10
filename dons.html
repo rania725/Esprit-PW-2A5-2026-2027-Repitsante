@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dons de sang | Santé et bien-être inclusif</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/common.js" defer></script>
+  <script src="assets/js/front-dons.js" defer></script>
+</head>
+<body class="espace-front" data-api="api.php">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"><span class="sr-only">Répit Santé</span></a><button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="index.html#articles">Articles</a><a href="dons.html">Dons de sang</a><a href="admin/index.html">Espace administration</a></nav></div><div class="access-tools"><button type="button" id="police-moins" aria-label="Réduire la taille du texte">A−</button><button type="button" id="police-plus" aria-label="Agrandir la taille du texte">A+</button><button type="button" id="contraste" aria-pressed="false">Contraste élevé</button><button type="button" id="lecture" aria-pressed="false">Écouter la page</button></div></header>
+
+<main id="contenu" class="conteneur" data-lisible>
+<p id="message" class="message" role="status" hidden></p>
+
+<div class="barre-titre">
+  <h1>Demandes de don de sang</h1>
+  <a class="bouton" href="demande-don.html">Faire une demande</a>
+</div>
+<nav class="filtres" id="filtres" aria-label="Filtrer par type de sang"></nav>
+<div id="liste"><p class="vide">Chargement des demandes…</p></div>
+
+</main>
+<footer class="site-footer"><div class="footer-inner"><a href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"></a><p>Un parcours médical coordonné, moins de déplacements.</p><p>Les informations de ce site ne remplacent pas l’avis d’un professionnel de santé.</p></div></footer>
+<!-- ancien pied masqué -->
+</body>
+</html>

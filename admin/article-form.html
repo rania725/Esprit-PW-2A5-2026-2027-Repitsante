@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Article | Santé et bien-être inclusif</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="../assets/js/common.js" defer></script>
+  <script src="../assets/js/admin-article-form.js" defer></script>
+</head>
+<body class="espace-back" data-api="../api.php">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<aside class="admin-sidebar"><a class="admin-brand" href="index.html"><img src="../assets/images-logo-repit-sante.jpg" alt="Répit Santé"></a><p class="sidebar-caption">ESPACE ADMINISTRATION</p><nav aria-label="Navigation administration"><a href="index.html">▦ <span>Tableau de bord</span></a><a href="index.html">▤ <span>Articles</span></a><a href="dons.html">♡ <span>Dons de sang</span></a><a href="commentaires.html">☷ <span>Commentaires</span></a><a href="connexion.html">↪ <span>Connexion</span></a><a href="../index.html">⌂ <span>Voir le site</span></a></nav><div class="sidebar-bottom">Répit Santé<br><small>Un parcours médical coordonné</small></div></aside><header class="admin-topbar"><div><span class="eyebrow">RÉPIT SANTÉ</span><strong>Administration</strong></div><div class="admin-top-actions"><a href="../index.html">Voir le site ↗</a><button type="button" id="police-moins" aria-label="Réduire la taille du texte">A−</button><button type="button" id="police-plus" aria-label="Agrandir la taille du texte">A+</button><button type="button" id="contraste" aria-pressed="false">Contraste</button></div></header>
+
+<main id="contenu" class="conteneur" data-lisible>
+<p id="message" class="message" role="status" hidden></p>
+
+<h1 id="titre-page">Nouvel article</h1>
+<form id="form-article" novalidate>
+  <div class="champ">
+    <label for="titre">Titre</label>
+    <input id="titre" name="titre" type="text" data-min="5" data-max="150"
+           data-nom="Le titre" aria-describedby="err-titre" required>
+    <span class="erreur" id="err-titre" role="alert"></span>
+  </div>
+  <div class="champ">
+    <label for="categorie">Catégorie</label>
+    <select id="categorie" name="categorie" data-nom="La catégorie" aria-describedby="err-categorie" required>
+      <option value="">Choisir une catégorie</option>
+    </select>
+    <span class="erreur" id="err-categorie" role="alert"></span>
+  </div>
+  <div class="champ">
+    <label for="contenu">Contenu</label>
+    <textarea id="contenu" name="contenu" rows="10" data-min="1"
+              data-nom="Le contenu" aria-describedby="err-contenu" required></textarea>
+    <span class="aide">Pour publier, le contenu doit faire au moins 50 caractères.</span>
+    <span class="erreur" id="err-contenu" role="alert"></span>
+  </div>
+  <div class="champ">
+    <label for="statut">Statut</label>
+    <select id="statut" name="statut" aria-describedby="err-statut">
+      <option value="brouillon">Brouillon</option>
+      <option value="publie">Publié</option>
+    </select>
+    <span class="erreur" id="err-statut" role="alert"></span>
+  </div>
+  <div class="actions">
+    <button class="bouton">Enregistrer l’article</button>
+    <a class="bouton bouton-sec" href="index.html">Annuler</a>
+  </div>
+</form>
+
+</main>
+<footer class="admin-footer">Répit Santé · Espace administration</footer>
+</body>
+</html>
