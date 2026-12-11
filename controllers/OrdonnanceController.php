@@ -361,28 +361,45 @@ class OrdonnanceController
     {
         require_role('doctor');
         verify_csrf();
+        $medicamentsRaw = is_string($_POST['medicaments'] ?? null) ? $_POST['medicaments'] : '';
+        $dateRaw = is_string($_POST['date'] ?? null) ? $_POST['date'] : '';
+        $conseilsRaw = is_string($_POST['conseils'] ?? null) ? $_POST['conseils'] : '';
+        $idFicheRaw = is_string($_POST['id_fiche'] ?? null) ? $_POST['id_fiche'] : '';
         $data = [
-            'medicaments' => trim((string) ($_POST['medicaments'] ?? '')),
-            'date' => trim((string) ($_POST['date'] ?? '')),
-            'conseils' => trim((string) ($_POST['conseils'] ?? '')),
-            'id_fiche' => filter_var($_POST['id_fiche'] ?? null, FILTER_VALIDATE_INT),
+            'medicaments' => trim($medicamentsRaw),
+            'date' => trim($dateRaw),
+            'conseils' => trim($conseilsRaw),
+            'id_fiche' => filter_var($idFicheRaw, FILTER_VALIDATE_INT),
         ];
         $errors = [];
         if ($data['medicaments'] === '') {
-            $errors['medicaments'] = 'Le champ medicaments est obligatoire.';
+            $errors['medicaments'] = $medicamentsRaw === ''
+                ? 'Veuillez renseigner les médicaments prescrits.'
+                : 'Veuillez saisir un nom de médicament valide.';
         }
         if ($data['conseils'] === '') {
-            $errors['conseils'] = 'Le champ conseils est obligatoire.';
+            $errors['conseils'] = 'Veuillez renseigner les conseils.';
         }
-        if ($data['date'] === '' || !valid_date($data['date']) || $data['date'] > date('Y-m-d')) {
-            $errors['date'] = 'Saisissez une date valide qui ne se trouve pas dans le futur.';
+        if ($data['date'] === '') {
+            $errors['date'] = 'La date de prescription est obligatoire.';
+        } elseif (!valid_date($data['date'])) {
+            $errors['date'] = 'Veuillez saisir une date de prescription valide.';
+        } elseif ($data['date'] > date('Y-m-d')) {
+            $errors['date'] = 'La date de prescription ne peut pas être dans le futur.';
         }
-        if (!$data['id_fiche'] || !$this->ficheMedicaleExiste((int) $data['id_fiche'])) {
-            $errors['id_fiche'] = 'Choisissez une fiche medicale existante.';
+        if ($idFicheRaw === '' || !$data['id_fiche'] || $data['id_fiche'] < 1) {
+            $errors['id_fiche'] = 'Veuillez sélectionner une fiche médicale.';
+        } elseif (!$this->ficheMedicaleExiste((int) $data['id_fiche'])) {
+            $errors['id_fiche'] = 'La fiche médicale sélectionnée n\'existe pas.';
         }
         if ($errors) {
             $_SESSION['form_errors'] = $errors;
-            $_SESSION['form_old'] = array_map(static fn($value) => $value === false ? '' : $value, $data);
+            $_SESSION['form_old'] = [
+                'medicaments' => $medicamentsRaw,
+                'date' => $dateRaw,
+                'conseils' => $conseilsRaw,
+                'id_fiche' => $idFicheRaw,
+            ];
             redirect($id ? 'prescription-edit' : 'prescription-create', $id ? ['id' => $id] : []);
         }
 

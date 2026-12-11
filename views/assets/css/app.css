@@ -229,7 +229,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); box-shado
 .field { display: grid; align-content: start; gap: 7px; }
 .field-wide { grid-column: 1 / -1; }
 .field label span { color: var(--danger); }
-.field-error { min-height: 14px; color: var(--danger); font-size: 11px; }
+.field-error { min-height: 14px; display: flex; align-items: flex-start; gap: 5px; color: var(--danger); font-size: 11px; }
+.field-error-icon { display: none; flex: 0 0 13px; width: 13px; height: 13px; align-items: center; justify-content: center; color: white; background: var(--danger); border-radius: 50%; font-size: 9px; font-weight: 800; line-height: 1; }
+.field-error.has-error .field-error-icon { display: inline-flex; }
+.field-error:not(.has-error) { visibility: hidden; }
+.field-invalid input, .field-invalid select, .field-invalid textarea,
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); }
+.field-invalid input:focus, .field-invalid select:focus, .field-invalid textarea:focus { border-color: var(--danger); box-shadow: 0 0 0 3px #d9534f20; }
 .form-actions { margin-top: 17px; padding-top: 18px; display: flex; justify-content: flex-end; gap: 9px; border-top: 1px solid var(--line); }
 .notice { margin-bottom: 17px; padding: 12px 15px; border-radius: 8px; font-size: 13px; }
 .notice-success { color: #17684d; background: #e9f7ef; border: 1px solid #ccebd8; }

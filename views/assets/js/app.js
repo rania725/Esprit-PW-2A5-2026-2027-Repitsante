@@ -17,25 +17,105 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.querySelectorAll('.form-validation').forEach(function (form) {
+        var fields = Array.prototype.slice.call(form.querySelectorAll('[required][data-validation]'));
+
+        function validDate(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                return false;
+            }
+            var parsedDate = new Date(value + 'T00:00:00Z');
+            return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === value;
+        }
+
+        function todayValue() {
+            var today = new Date();
+            return today.getFullYear() + '-' +
+                String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                String(today.getDate()).padStart(2, '0');
+        }
+
+        function errorFor(field) {
+            var value = field.value;
+            var error = '';
+            switch (field.dataset.validation) {
+                case 'medicaments':
+                    if (value === '') {
+                        error = 'Veuillez renseigner les médicaments prescrits.';
+                    } else if (!value.trim()) {
+                        error = 'Veuillez saisir un nom de médicament valide.';
+                    }
+                    break;
+                case 'prescription-date':
+                    if (!value) {
+                        error = 'La date de prescription est obligatoire.';
+                    } else if (!validDate(value)) {
+                        error = 'Veuillez saisir une date de prescription valide.';
+                    } else if (value > todayValue()) {
+                        error = 'La date de prescription ne peut pas être dans le futur.';
+                    }
+                    break;
+                case 'medical-date':
+                    if (!value) {
+                        error = 'Veuillez renseigner la date de la fiche médicale.';
+                    } else if (!validDate(value) || value > todayValue()) {
+                        error = 'Veuillez saisir une date valide.';
+                    }
+                    break;
+                case 'blood-type':
+                    var validBloodTypes = (field.dataset.validationValues || '').split(',');
+                    if (!value) {
+                        error = 'Veuillez sélectionner un groupe sanguin.';
+                    } else if (validBloodTypes.indexOf(value) === -1) {
+                        error = 'Veuillez sélectionner un groupe sanguin valide.';
+                    }
+                    break;
+                case 'patient':
+                    if (!Array.prototype.some.call(field.options, function (option) {
+                        return option.value === value && (value === '9001' || value === '9002');
+                    })) {
+                        error = 'Veuillez sélectionner un patient.';
+                    }
+                    break;
+                case 'record':
+                    if (!Array.prototype.some.call(field.options, function (option) {
+                        return option.value === value && value !== '';
+                    })) {
+                        error = 'Veuillez sélectionner une fiche médicale.';
+                    }
+                    break;
+                case 'required':
+                    if (!value.trim()) {
+                        error = field.name === 'maladies'
+                            ? 'Veuillez renseigner les antécédents médicaux.'
+                            : (field.name === 'description'
+                                ? 'Veuillez renseigner la description médicale.'
+                                : 'Veuillez renseigner les conseils.');
+                    }
+                    break;
+            }
+            return error;
+        }
+
+        function validateField(field) {
+            var message = errorFor(field);
+            var fieldContainer = field.closest('.field');
+            var error = fieldContainer ? fieldContainer.querySelector('.field-error') : null;
+            var errorText = error ? error.querySelector('.field-error-text') : null;
+            if (error && errorText) {
+                errorText.textContent = message;
+                error.classList.toggle('has-error', Boolean(message));
+            }
+            field.setAttribute('aria-invalid', message ? 'true' : 'false');
+            if (fieldContainer) {
+                fieldContainer.classList.toggle('field-invalid', Boolean(message));
+            }
+            return message;
+        }
+
         form.addEventListener('submit', function (event) {
             var firstInvalid = null;
-            form.querySelectorAll('[required]').forEach(function (field) {
-                var error = field.parentElement.querySelector('.field-error');
-                var message = '';
-                if (!field.value.trim()) {
-                    message = 'Ce champ est obligatoire.';
-                } else if (field.type === 'date') {
-                    var selectedDate = new Date(field.value + 'T00:00:00');
-                    var today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    if (Number.isNaN(selectedDate.getTime()) || selectedDate > today) {
-                        message = 'Saisissez une date valide qui ne se trouve pas dans le futur.';
-                    }
-                }
-                if (error) {
-                    error.textContent = message;
-                }
-                if (message && !firstInvalid) {
+            fields.forEach(function (field) {
+                if (validateField(field) && !firstInvalid) {
                     firstInvalid = field;
                 }
             });
@@ -45,12 +125,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        form.querySelectorAll('[required]').forEach(function (field) {
-            field.addEventListener('input', function () {
-                var error = field.parentElement.querySelector('.field-error');
-                if (error && field.value.trim()) {
-                    error.textContent = '';
-                }
+        fields.forEach(function (field) {
+            ['input', 'change'].forEach(function (eventName) {
+                field.addEventListener(eventName, function () {
+                    validateField(field);
+                });
             });
         });
     });

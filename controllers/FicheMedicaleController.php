@@ -453,31 +453,49 @@ class FicheMedicaleController
     {
         require_role('doctor');
         verify_csrf();
+        $bloodRaw = is_string($_POST['type_sanguin'] ?? null) ? $_POST['type_sanguin'] : '';
+        $maladiesRaw = is_string($_POST['maladies'] ?? null) ? $_POST['maladies'] : '';
+        $descriptionRaw = is_string($_POST['description'] ?? null) ? $_POST['description'] : '';
+        $dateRaw = is_string($_POST['date'] ?? null) ? $_POST['date'] : '';
+        $userRaw = is_string($_POST['id_user'] ?? null) ? $_POST['id_user'] : '';
         $data = [
-            'type_sanguin' => trim((string) ($_POST['type_sanguin'] ?? '')),
-            'maladies' => trim((string) ($_POST['maladies'] ?? '')),
-            'description' => trim((string) ($_POST['description'] ?? '')),
-            'date' => trim((string) ($_POST['date'] ?? '')),
-            'id_user' => filter_var($_POST['id_user'] ?? null, FILTER_VALIDATE_INT),
+            'type_sanguin' => trim($bloodRaw),
+            'maladies' => trim($maladiesRaw),
+            'description' => trim($descriptionRaw),
+            'date' => trim($dateRaw),
+            'id_user' => filter_var($userRaw, FILTER_VALIDATE_INT),
         ];
         $errors = [];
-        if (!in_array($data['type_sanguin'], allowed_blood_types(), true)) {
-            $errors['type_sanguin'] = 'Selectionnez un groupe sanguin valide.';
+        if ($data['type_sanguin'] === '') {
+            $errors['type_sanguin'] = 'Veuillez sélectionner un groupe sanguin.';
+        } elseif (!in_array($data['type_sanguin'], allowed_blood_types(), true)) {
+            $errors['type_sanguin'] = 'Veuillez sélectionner un groupe sanguin valide.';
         }
-        foreach (['maladies' => 'Le champ maladies est obligatoire.', 'description' => 'La description est obligatoire.'] as $field => $message) {
+        foreach ([
+            'maladies' => 'Veuillez renseigner les antécédents médicaux.',
+            'description' => 'Veuillez renseigner la description médicale.',
+        ] as $field => $message) {
             if ($data[$field] === '') {
                 $errors[$field] = $message;
             }
         }
-        if ($data['date'] === '' || !valid_date($data['date']) || $data['date'] > date('Y-m-d')) {
-            $errors['date'] = 'Saisissez une date valide qui ne se trouve pas dans le futur.';
+        if ($data['date'] === '') {
+            $errors['date'] = 'Veuillez renseigner la date de la fiche médicale.';
+        } elseif (!valid_date($data['date']) || $data['date'] > date('Y-m-d')) {
+            $errors['date'] = 'Veuillez saisir une date valide.';
         }
         if (!$data['id_user'] || !in_array($data['id_user'], [9001, 9002], true)) {
-            $errors['id_user'] = 'Utilisez un identifiant fictif disponible : 9001 ou 9002.';
+            $errors['id_user'] = 'Veuillez sélectionner un patient.';
         }
         if ($errors) {
             $_SESSION['form_errors'] = $errors;
-            $_SESSION['form_old'] = array_map(static fn($value) => $value === false ? '' : $value, $data);
+            $_SESSION['form_old'] = [
+                'type_sanguin' => $bloodRaw,
+                'maladies' => $maladiesRaw,
+                'description' => $descriptionRaw,
+                'date' => $dateRaw,
+                'id_user' => $userRaw,
+            ];
             redirect($id ? 'record-edit' : 'record-create', $id ? ['id' => $id] : []);
         }
 
