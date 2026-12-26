@@ -10,57 +10,67 @@
     ?>
     <title><?= e($frontTitles[$currentPage] ?? 'Répit Santé') ?> | Répit Santé</title>
     <link rel="stylesheet" href="views/assets/css/app.css?v=<?= filemtime(__DIR__ . '/../assets/css/app.css') ?>">
-    <script src="views/assets/js/app.js" defer></script>
+    <link rel="stylesheet" href="views/assets/vendor/sweetalert2/sweetalert2.min.css?v=<?= filemtime(__DIR__ . '/../assets/vendor/sweetalert2/sweetalert2.min.css') ?>">
+    <script src="views/assets/vendor/sweetalert2/sweetalert2.all.min.js?v=<?= filemtime(__DIR__ . '/../assets/vendor/sweetalert2/sweetalert2.all.min.js') ?>" defer></script>
+    <script src="views/assets/js/app.js?v=<?= filemtime(__DIR__ . '/../assets/js/app.js') ?>" defer></script>
 </head>
 <body class="front-layout">
 <?php if ($isDemoPatient): ?>
-<header class="site-header workspace-header">
-    <a class="brand" href="<?= e(url('home')) ?>" aria-label="Répit Santé — accueil">
-        <img src="views/assets/img/repit-sante-header.png" alt="Répit Santé, un parcours médical coordonné" class="brand-logo">
-    </a>
-    <div class="workspace-header-card">
-        <div class="workspace-heading">
-            <span class="workspace-title-icon" aria-hidden="true">
-                <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 5h12v10H18zM12 17h24v25H12z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 23v13M17.5 29.5h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-            </span>
-            <div class="workspace-heading-copy">
-                <h1>Espace Patient</h1>
-                <p>Bienvenue dans votre espace santé</p>
-            </div>
-            <span class="workspace-notification" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-        </div>
-        <div class="workspace-divider"></div>
-        <div class="workspace-account">
+<div class="admin-shell patient-shell">
+    <aside class="sidebar">
+        <a class="sidebar-brand" href="<?= e(url('home')) ?>" aria-label="Répit Santé — accueil">
+            <img src="views/assets/img/repit-sante-logo.png" alt="Répit Santé, un parcours médical coordonné, moins de déplacements" class="sidebar-brand-logo">
+        </a>
+        <nav class="sidebar-navigation" id="workspace-nav" aria-label="Navigation patient">
+            <a class="<?= $currentPage === 'home' ? 'active' : '' ?>" href="<?= e(url('home')) ?>" aria-label="Accueil" <?= $currentPage === 'home' ? 'aria-current="page"' : '' ?>>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/></svg>
+                <span class="sidebar-navigation-label">Accueil</span>
+            </a>
+            <a class="<?= in_array($currentPage, ['my-record', 'my-record-detail'], true) ? 'active' : '' ?>" href="<?= e(url('my-record')) ?>" aria-label="Ma fiche médicale" <?= in_array($currentPage, ['my-record', 'my-record-detail'], true) ? 'aria-current="page"' : '' ?>>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="M15 3v5h5M8 13h8M8 17h8"/></svg>
+                <span class="sidebar-navigation-label">Ma fiche médicale</span>
+            </a>
+            <a class="<?= in_array($currentPage, ['my-prescriptions', 'my-prescription-detail'], true) ? 'active' : '' ?>" href="<?= e(url('my-prescriptions')) ?>" aria-label="Mes ordonnances" <?= in_array($currentPage, ['my-prescriptions', 'my-prescription-detail'], true) ? 'aria-current="page"' : '' ?>>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h2m2 0h2"/></svg>
+                <span class="sidebar-navigation-label">Mes ordonnances</span>
+            </a>
+        </nav>
+        <div class="sidebar-divider" aria-hidden="true"></div>
+        <div class="sidebar-account">
             <div class="workspace-profile">
                 <span class="workspace-avatar" aria-hidden="true">
                     <svg width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="15" r="8" stroke="currentColor" stroke-width="3"/><path d="M9 42v-4a15 15 0 0 1 30 0v4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                 </span>
                 <span class="workspace-profile-copy">
-                    <strong>Patient</strong>
+                    <strong>Espace Patient</strong>
                     <span class="workspace-connected"><span></span>Connecté</span>
                 </span>
             </div>
-            <nav class="workspace-nav" aria-label="Navigation patient">
-                <a class="<?= $currentPage === 'home' ? 'active' : '' ?>" href="<?= e(url('home')) ?>">Accueil</a>
-                <a class="<?= in_array($currentPage, ['my-record', 'my-record-detail'], true) ? 'active' : '' ?>" href="<?= e(url('my-record')) ?>">Ma fiche médicale</a>
-                <a class="<?= in_array($currentPage, ['my-prescriptions', 'my-prescription-detail'], true) ? 'active' : '' ?>" href="<?= e(url('my-prescriptions')) ?>">Mes ordonnances</a>
-            </nav>
             <form method="post" action="<?= e(url('logout')) ?>" class="workspace-logout-form">
                 <?= csrf_field() ?>
                 <button class="workspace-logout" type="submit">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    Déconnexion
+                    <span class="sidebar-logout-label">Se déconnecter</span>
                 </button>
             </form>
         </div>
-    </div>
-</header>
+        <div class="sidebar-bottom">
+            <button class="sidebar-control sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-controls="workspace-nav" aria-label="Réduire la barre latérale">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M20 5l-7 7 7 7"/></svg>
+                <span class="sidebar-control-label">Réduire le menu</span>
+            </button>
+            <button class="sidebar-control theme-toggle" type="button" data-theme-toggle aria-label="Activer le mode sombre">
+                <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+                <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                <span class="theme-toggle-label">Mode sombre</span>
+            </button>
+        </div>
+    </aside>
+    <main class="admin-content">
 <?php else: ?>
 <header class="site-header">
     <a class="brand" href="<?= e(url('home')) ?>" aria-label="Répit Santé — accueil">
-        <img src="views/assets/img/repit-sante-header.png" alt="Répit Santé, un parcours médical coordonné" class="brand-logo">
+        <img src="views/assets/img/repit-sante-logo.png" alt="Répit Santé, un parcours médical coordonné, moins de déplacements" class="brand-logo">
     </a>
     <nav class="top-nav" aria-label="Navigation principale">
         <a class="<?= $currentPage === 'home' ? 'active' : '' ?>" href="<?= e(url('home')) ?>">Accueil</a>
@@ -68,6 +78,11 @@
             <a href="<?= e(url('dashboard')) ?>"><?= $currentPage === 'home' ? 'Espace professionnel' : 'Back Office' ?></a>
         <?php endif; ?>
     </nav>
+    <button class="header-theme-toggle" type="button" data-theme-toggle aria-label="Activer le mode sombre">
+        <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+        <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <span class="theme-toggle-label">Mode sombre</span>
+    </button>
     <?php if (!empty($_SESSION['demo_role'])): ?>
         <form method="post" action="<?= e(url('logout')) ?>">
             <?= csrf_field() ?>
@@ -75,12 +90,18 @@
         </form>
     <?php endif; ?>
 </header>
-<?php endif; ?>
 <main class="page-container">
-    <?php if ($success = flash('success')): ?><div class="notice notice-success"><?= e($success) ?></div><?php endif; ?>
-    <?php if ($error = flash('error')): ?><div class="notice notice-error"><?= e($error) ?></div><?php endif; ?>
+<?php endif; ?>
+    <div class="toast-stack" aria-live="polite" aria-relevant="additions text">
+        <?php if ($success = flash('success')): ?><div class="notice notice-success toast" role="status"><span><?= e($success) ?></span><button type="button" class="toast-dismiss" aria-label="Fermer la notification">×</button></div><?php endif; ?>
+        <?php if ($error = flash('error')): ?><div class="notice notice-error toast" role="alert"><span><?= e($error) ?></span><button type="button" class="toast-dismiss" aria-label="Fermer la notification">×</button></div><?php endif; ?>
+    </div>
     <?php require $viewFile; ?>
 </main>
+<?php if ($isDemoPatient): ?></div><?php endif; ?>
+<button class="scroll-top" type="button" data-scroll-top aria-label="Revenir en haut de page" title="Revenir en haut de page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6M12 8v12"/></svg>
+</button>
 <footer class="site-footer">Répit Santé · Module autonome de démonstration · Données fictives uniquement</footer>
 </body>
 </html>

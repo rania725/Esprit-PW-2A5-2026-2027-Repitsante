@@ -1,5 +1,5 @@
 <?php $title = 'Détails de l’ordonnance'; ?>
-<div class="page-heading"><div><a class="back-link" href="<?= e(url('my-prescriptions')) ?>">← Mes ordonnances</a><span class="eyebrow">ORDONNANCE N°<?= e($prescription['id_ordonnance']) ?></span><h1>Détails de l’ordonnance</h1></div><a class="button button-primary" href="<?= e(url('download-prescription', ['id' => $prescription['id_ordonnance']])) ?>">Télécharger en PDF</a></div>
+<div class="page-heading"><div><a class="back-link" href="<?= e(url('my-prescriptions')) ?>">← Mes ordonnances</a><span class="eyebrow">ORDONNANCE N°<?= e($prescription['id_ordonnance']) ?></span><h1>Détails de l’ordonnance</h1></div><a class="button button-primary" title="Télécharger en PDF" href="<?= e(url('download-prescription', ['id' => $prescription['id_ordonnance']])) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg>Télécharger en PDF</a></div>
 <div class="detail-grid"><section class="card detail-card"><h2>Prescription</h2><dl class="detail-list">
     <div><dt>Date</dt><dd><?= e($prescription['date']) ?></dd></div>
     <div><dt>Médicaments prescrits</dt><dd><?= nl2br(e($prescription['medicaments'])) ?></dd></div>

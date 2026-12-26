@@ -1,15 +1,262 @@
 document.addEventListener('DOMContentLoaded', function () {
+    function dismissToast(toast) {
+        toast.classList.add('toast-leave');
+        window.setTimeout(function () {
+            toast.remove();
+        }, 220);
+    }
+
+    function showToast(message, type) {
+        var stack = document.querySelector('.toast-stack');
+        if (!stack) {
+            return;
+        }
+        var toast = document.createElement('div');
+        toast.className = 'notice notice-' + type + ' toast';
+        toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        var content = document.createElement('span');
+        content.textContent = message;
+        var close = document.createElement('button');
+        close.className = 'toast-dismiss';
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Fermer la notification');
+        close.textContent = '×';
+        close.addEventListener('click', function () {
+            dismissToast(toast);
+        });
+        toast.appendChild(content);
+        toast.appendChild(close);
+        stack.appendChild(toast);
+        window.setTimeout(function () {
+            if (toast.isConnected) {
+                dismissToast(toast);
+            }
+        }, type === 'error' ? 9000 : 5500);
+    }
+
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
-            if (!window.confirm(form.dataset.confirm)) {
-                event.preventDefault();
+            if (form.dataset.confirmed === 'true') {
+                delete form.dataset.confirmed;
+                return;
             }
+            event.preventDefault();
+            if (form.dataset.confirming === 'true') {
+                return;
+            }
+            form.dataset.confirming = 'true';
+            var action = new URL(form.action, window.location.href).searchParams.get('page') || '';
+            var isDelete = action.endsWith('-delete');
+            var message = form.dataset.confirm || 'Confirmer cette action ?';
+            if (!window.Swal) {
+                form.dataset.confirming = 'false';
+                if (window.confirm(message)) {
+                    form.dataset.confirmed = 'true';
+                    form.requestSubmit();
+                }
+                return;
+            }
+            window.Swal.fire({
+                title: isDelete ? 'Confirmer la suppression ?' : 'Confirmer cette action ?',
+                text: message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: isDelete ? 'Supprimer' : 'Continuer',
+                cancelButtonText: 'Annuler',
+                confirmButtonColor: '#f32972',
+                cancelButtonColor: '#082653',
+                reverseButtons: true,
+                focusCancel: true
+            }).then(function (result) {
+                form.dataset.confirming = 'false';
+                if (result.isConfirmed) {
+                    form.dataset.confirmed = 'true';
+                    form.requestSubmit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.toast').forEach(function (toast) {
+        var close = toast.querySelector('.toast-dismiss');
+        if (close) {
+            close.addEventListener('click', function () {
+                dismissToast(toast);
+            });
+        }
+        window.setTimeout(function () {
+            if (toast.isConnected) {
+                dismissToast(toast);
+            }
+        }, toast.classList.contains('notice-error') ? 9000 : 5500);
+    });
+
+    document.querySelectorAll('.button[title], .icon-action[title]').forEach(function (element) {
+        element.dataset.tooltip = element.title;
+        element.removeAttribute('title');
+    });
+
+    var shell = document.querySelector('.admin-shell');
+    var sidebarKey = document.body.classList.contains('back-layout')
+        ? 'repit-sante-doctor-sidebar-collapsed'
+        : 'repit-sante-patient-sidebar-collapsed';
+    if (shell && window.localStorage.getItem(sidebarKey) === 'true') {
+        shell.classList.add('sidebar-collapsed');
+    }
+    document.querySelectorAll('[data-sidebar-toggle]').forEach(function (toggle) {
+        function updateToggleLabel() {
+            var expanded = !shell || !shell.classList.contains('sidebar-collapsed');
+            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            toggle.setAttribute('aria-label', expanded ? 'Réduire la barre latérale' : 'Déployer la barre latérale');
+            var label = toggle.querySelector('.sidebar-control-label');
+            if (label) {
+                label.textContent = expanded ? 'Réduire le menu' : 'Déployer le menu';
+            }
+        }
+        updateToggleLabel();
+        toggle.addEventListener('click', function () {
+            if (!shell) {
+                return;
+            }
+            shell.classList.toggle('sidebar-collapsed');
+            window.localStorage.setItem(sidebarKey, shell.classList.contains('sidebar-collapsed') ? 'true' : 'false');
+            updateToggleLabel();
+        });
+    });
+
+    var theme = window.localStorage.getItem('repit-sante-theme') === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    function updateThemeControls() {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (toggle) {
+            var dark = document.documentElement.dataset.theme === 'dark';
+            var label = dark ? 'Mode clair' : 'Mode sombre';
+            toggle.setAttribute('aria-label', 'Activer le ' + label.toLowerCase());
+            var text = toggle.querySelector('.theme-toggle-label');
+            if (text) {
+                text.textContent = label;
+            }
+        });
+    }
+    updateThemeControls();
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+            theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = theme;
+            window.localStorage.setItem('repit-sante-theme', theme);
+            updateThemeControls();
+        });
+    });
+
+    var scrollTop = document.querySelector('[data-scroll-top]');
+    if (scrollTop) {
+        window.addEventListener('scroll', function () {
+            scrollTop.classList.toggle('is-visible', window.scrollY > 320);
+        }, { passive: true });
+        scrollTop.addEventListener('click', function () {
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+    }
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var revealTargets = document.querySelectorAll('.hero, .page-heading, .content-section, .card');
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+        var revealObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    var counter = entry.target.querySelector('[data-count-up]');
+                    if (counter) {
+                        animateCounter(counter);
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '0px 0px -35px 0px', threshold: 0.08 });
+        revealTargets.forEach(function (element, index) {
+            element.classList.add('reveal-ready');
+            element.style.setProperty('--reveal-delay', Math.min(index % 6, 5) * 45 + 'ms');
+            revealObserver.observe(element);
+        });
+    }
+
+    function animateCounter(element) {
+        if (element.dataset.countAnimated === 'true') {
+            return;
+        }
+        var target = Number.parseInt(element.textContent.trim(), 10);
+        if (!Number.isFinite(target) || target < 0) {
+            return;
+        }
+        element.dataset.countAnimated = 'true';
+        var startTime = null;
+        var duration = 650;
+        function step(timestamp) {
+            if (startTime === null) {
+                startTime = timestamp;
+            }
+            var progress = Math.min((timestamp - startTime) / duration, 1);
+            var eased = 1 - Math.pow(1 - progress, 3);
+            element.textContent = String(Math.round(target * eased));
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            } else {
+                element.textContent = String(target);
+            }
+        }
+        window.requestAnimationFrame(step);
+    }
+
+    document.querySelectorAll('[data-gemini-summary-form]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            var button = form.querySelector('[data-summary-generate]');
+            var loading = form.querySelector('[data-summary-loading]');
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Génération…';
+            }
+            if (loading) {
+                loading.hidden = false;
+            }
+            form.setAttribute('aria-busy', 'true');
         });
     });
 
     document.querySelectorAll('[data-print]').forEach(function (button) {
         button.addEventListener('click', function () {
             window.print();
+        });
+    });
+    document.querySelectorAll('[data-copy-summary]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var summary = document.querySelector(button.dataset.copySummary);
+            var status = document.querySelector('[data-copy-summary-status]');
+            if (!summary || !status) {
+                return;
+            }
+            if (!navigator.clipboard || !window.isSecureContext) {
+                status.textContent = 'La copie n’est pas disponible dans ce navigateur.';
+                return;
+            }
+            navigator.clipboard.writeText(summary.innerText.trim()).then(function () {
+                status.textContent = 'Résumé copié.';
+            }).catch(function () {
+                status.textContent = 'La copie a échoué. Sélectionnez le texte du résumé.';
+            });
+        });
+    });
+    document.querySelectorAll('[data-gemini-chat-form]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            var button = form.querySelector('[data-chat-send]');
+            var loading = form.querySelector('[data-chat-loading]');
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Envoi…';
+            }
+            if (loading) {
+                loading.hidden = false;
+            }
+            form.setAttribute('aria-busy', 'true');
         });
     });
     if (new URLSearchParams(window.location.search).get('print') === '1') {
@@ -200,7 +447,9 @@ document.addEventListener('DOMContentLoaded', function () {
             var endpoint = new URL(medicineSearch.dataset.endpoint, window.location.href);
             endpoint.searchParams.set('q', query);
             medicineButton.disabled = true;
+            medicineSearch.setAttribute('aria-busy', 'true');
             medicineResults.replaceChildren();
+            medicineStatus.classList.add('is-loading');
             medicineStatus.textContent = 'Recherche des informations openFDA…';
 
             try {
@@ -231,11 +480,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 medicineStatus.textContent = payload.items.length + ' résultat(s). Vérifiez chaque information avant toute décision.';
             } catch (error) {
                 medicineResults.replaceChildren();
-                medicineStatus.textContent = error instanceof Error
+                var message = error instanceof Error
                     ? error.message
                     : 'Connexion à openFDA impossible. Vérifiez la connexion puis réessayez.';
+                medicineStatus.textContent = message;
+                showToast(message, 'error');
             } finally {
                 medicineButton.disabled = false;
+                medicineSearch.removeAttribute('aria-busy');
+                medicineStatus.classList.remove('is-loading');
             }
         }
 

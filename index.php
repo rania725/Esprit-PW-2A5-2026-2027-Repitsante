@@ -49,7 +49,8 @@ try {
         'statistics', 'records', 'record-detail', 'record-create', 'record-edit',
         'record-save', 'record-update', 'record-delete', 'prescriptions', 'prescription-detail',
         'prescription-create', 'prescription-edit', 'prescription-save', 'prescription-update',
-        'prescription-delete', 'generate-summary', 'validate-summary',
+        'prescription-delete', 'generate-summary', 'validate-summary', 'ask-gemini', 'clear-gemini-chat',
+        'download-record', 'download-doctor-prescription',
     ];
     if ($page === 'medicine-search') {
         header('Content-Type: application/json; charset=utf-8');
@@ -136,6 +137,38 @@ try {
                 exit('Méthode non autorisée.');
             }
             $medicalController->validateSummary();
+            break;
+        case 'ask-gemini':
+            if ($method !== 'POST') {
+                http_response_code(405);
+                header('Allow: POST');
+                exit('Méthode non autorisée.');
+            }
+            $medicalController->askGemini();
+            break;
+        case 'clear-gemini-chat':
+            if ($method !== 'POST') {
+                http_response_code(405);
+                header('Allow: POST');
+                exit('Méthode non autorisée.');
+            }
+            $medicalController->clearGeminiChat();
+            break;
+        case 'download-record':
+            if ($method !== 'GET') {
+                http_response_code(405);
+                header('Allow: GET');
+                exit('Méthode non autorisée.');
+            }
+            $medicalController->downloadPdf((int) ($_GET['id'] ?? 0));
+            break;
+        case 'download-doctor-prescription':
+            if ($method !== 'GET') {
+                http_response_code(405);
+                header('Allow: GET');
+                exit('Méthode non autorisée.');
+            }
+            $prescriptionController->downloadForDoctor((int) ($_GET['id'] ?? 0));
             break;
         case 'record-create':
             $medicalController->form();

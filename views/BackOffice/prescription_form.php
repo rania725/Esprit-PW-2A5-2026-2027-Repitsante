@@ -9,7 +9,7 @@
             <label for="medicine-search-query">Nom commercial ou substance active
                 <input id="medicine-search-query" type="search" minlength="2" maxlength="80" autocomplete="off">
             </label>
-            <button class="button button-secondary" type="button" data-medicine-search-submit>Rechercher</button>
+            <button class="button button-secondary" type="button" data-medicine-search-submit><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Rechercher</button>
         </div>
         <p class="medicine-search-status" data-medicine-search-status aria-live="polite">Aucune information n’est ajoutée automatiquement à l’ordonnance.</p>
         <div class="medicine-results" data-medicine-search-results></div>

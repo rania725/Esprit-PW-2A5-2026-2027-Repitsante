@@ -449,6 +449,21 @@ class OrdonnanceController
         PdfDownload::send($ordonnance);
     }
 
+    public function downloadForDoctor(int $id): never
+    {
+        require_role('doctor');
+        $ordonnance = $this->getOrdonnanceById($id);
+        if (!$ordonnance) {
+            http_response_code(404);
+            exit('Ordonnance introuvable.');
+        }
+        if (!in_array((int) $ordonnance['id_user'], [9001, 9002], true)) {
+            http_response_code(403);
+            exit('Le téléchargement PDF est limité aux données fictives de démonstration.');
+        }
+        PdfDownload::send($ordonnance);
+    }
+
     private function filters(): array
     {
         $date = trim((string) ($_GET['date'] ?? ''));

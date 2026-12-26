@@ -10,7 +10,7 @@ Le logo fourni est intégré sous `views/assets/img/repit-sante-logo.png`. Le lo
 - `controllers/FicheMedicaleController.php` et `controllers/OrdonnanceController.php` portent les requêtes PDO, les jointures et les opérations CRUD.
 - `models/FicheMedicale.php` et `models/Ordonnance.php` représentent les entités avec attributs privés typés, constructeur, getters et setters.
 - `views/FrontOffice/` et `views/BackOffice/` contiennent les pages; `views/layouts/` et `views/shared/` gardent les éléments partagés.
-- `views/assets/` contient le CSS, les images et le JavaScript; `SQL/` conserve le schéma et la migration d’intégration.
+- `views/assets/` contient le CSS, les images, le JavaScript et les bibliothèques locales; SweetAlert2 est fourni avec sa licence sous `views/assets/vendor/sweetalert2/` pour éviter tout chargement tiers sur les pages médicales. `SQL/` conserve le schéma et la migration d’intégration.
 - `config/` conserve les utilitaires nécessaires au module (sessions de démonstration, fonctions communes et génération PDF).
 
 ## Configuration locale
@@ -20,7 +20,7 @@ Le logo fourni est intégré sous `views/assets/img/repit-sante-logo.png`. Le lo
 3. Vérifier les paramètres MySQL dans `config.php` (par défaut : hôte `127.0.0.1`, utilisateur `root`, mot de passe vide).
 4. Ouvrir `http://localhost/fichemedical/`.
 
-Le projet nécessite PHP 8.1+ avec PDO MySQL et cURL pour les appels API. Les erreurs techniques sont inscrites dans le journal PHP, tandis que les pages affichent un message non sensible.
+Le projet nécessite PHP 8.1+ avec PDO MySQL, cURL pour les appels API et GD pour générer les PDF avec le logo PNG. Les erreurs techniques sont inscrites dans le journal PHP, tandis que les pages affichent un message non sensible.
 
 ## API externes optionnelles
 
@@ -36,13 +36,25 @@ Les noms commerciaux, substances actives, fabricant, indication et avertissement
 
 ### Résumé Gemini
 
-1. Créer une clé dans [Google AI Studio](https://aistudio.google.com/apikey) et la restreindre à l’API Gemini/Generative Language.
-2. Définir `GEMINI_API_KEY` côté serveur.
-3. Ouvrir les détails d’une fiche avec le profil Médecin, confirmer qu’il s’agit uniquement de données fictives, générer puis relire et valider le résumé.
+1. Ouvrir [Google AI Studio — API keys](https://aistudio.google.com/apikey), créer une clé pour un projet autorisé à utiliser la Gemini API et la conserver dans un gestionnaire sécurisé.
+2. Dans Windows, ouvrir **Modifier les variables d’environnement pour votre compte**, ajouter `GEMINI_API_KEY` comme variable utilisateur et saisir la clé comme valeur. Ne pas la placer dans un fichier du dépôt, un script, JavaScript ou GitHub.
+3. Fermer puis relancer XAMPP Control Panel et Apache pour qu’ils héritent de la nouvelle variable. Si Apache est exécuté comme service Windows, définir la variable au niveau système puis redémarrer le service.
+4. Vérifier le `php.ini` chargé par Apache (visible dans `phpinfo()` local), généralement `C:\xampp\php\php.ini`. Activer `extension=curl` si elle est commentée, puis redémarrer Apache. PHP 8.1+ et cURL sont requis.
+5. Se connecter avec le profil Médecin, ouvrir une fiche fictive et essayer **Générer un résumé intelligent** ou la conversation. En cas de problème, l’application distingue notamment clé non configurée/refusée, modèle indisponible, quota atteint, erreur réseau/TLS et réponse invalide.
 
-Le modèle configuré est `gemini-3.5-flash-lite`; son quota gratuit et ses conditions peuvent varier selon le compte et le pays. La demande n’envoie à Google que les champs de santé de la fiche (groupe sanguin, antécédents déclarés, description et date), sans identifiant utilisateur, nom ni adresse e-mail. Ces données restent néanmoins des informations médicales : cette fonction est limitée aux comptes de démonstration 9001/9002 et ne doit pas être utilisée avec des données réelles. Le résumé est conservé dans la session du médecin uniquement; il n’est pas écrit en base et disparaît à la fin de la session ou lorsque la fiche est modifiée. Il ne pose aucun diagnostic et ne produit aucun traitement, prescription ou dosage. Une validation explicite du médecin est requise.
+Le modèle REST est `gemini-3.5-flash-lite` (`v1beta:generateContent`), répertorié comme modèle stable dans la [documentation officielle des modèles Gemini](https://ai.google.dev/gemini-api/docs/models). PHP cURL transmet la clé dans l’en-tête `x-goog-api-key`; elle n’est jamais incluse dans l’URL, le HTML ou les journaux.
 
-Si une clé manque, cURL est désactivé, la connexion échoue ou une réponse API est invalide, l’application affiche une erreur et ne présente pas de résultat simulé. La recherche openFDA et le résumé Gemini nécessitent l’extension PHP cURL.
+Le résumé et la conversation sont réservés au Médecin et aux dossiers fictifs des utilisateurs 9001/9002. Seuls les champs de santé de la fiche et les ordonnances associées sont envoyés; aucun nom ni identifiant utilisateur/de fiche n’est ajouté. Les adresses e-mail et numéros de téléphone repérés dans le dossier ou la question bloquent l’envoi. Confirmer dans l’interface que les données sont fictives et ne saisir aucun nom, identifiant ou autre donnée personnelle. L’historique est limité à huit échanges et reste dans la session; il disparaît à la déconnexion. Le médecin doit relire puis valider explicitement le résumé. Gemini n’est pas autorisé à diagnostiquer, prescrire, proposer une posologie ou recommander un traitement.
+
+Sans clé valide, cURL, connexion au service ou réponse complète, aucune réponse de remplacement n’est affichée ni conservée.
+
+### Conversation Gemini
+
+La conversation se trouve dans les détails d’une fiche du Back Office Médecin. Chaque envoi requiert une confirmation des données fictives et non identifiantes. Le bouton **Effacer la conversation** supprime l’historique temporaire de cette fiche; **Copier le résumé** utilise le presse-papiers du navigateur. L’indicateur de chargement est affiché pendant l’envoi. Aucune réponse n’est enregistrée dans MySQL.
+
+### Documents PDF
+
+Installer le moteur HTML vers PDF depuis la racine du projet avec `composer install --no-dev`. Dans le `php.ini` chargé par Apache, activer `extension=gd` si elle est commentée, puis redémarrer Apache. La dépendance libre `dompdf/dompdf` est verrouillée dans `composer.lock`. Les téléchargements sont générés en A4 à partir des valeurs MySQL actuelles, incluent le logo complet en en-tête et en filigrane, et restent soumis au rôle Médecin ou à l’accès du Patient à sa propre ordonnance. Le bouton PDF de la fiche médicale est dans ses détails; celui de l’ordonnance est disponible dans les deux espaces autorisés. Aucune migration SQL n’est nécessaire.
 
 ### Brevo — différé
 
