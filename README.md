@@ -72,3 +72,11 @@ Les liens disponibles :
 6. Inclure les routes du module sous un préfixe adapté lors de l’intégration pour prévenir les conflits avec `index.php` du projet principal.
 
 La migration suppose une table `repit_sante.User(id_user)`. Supprimer ou remplacer les identifiants fictifs avant de l’exécuter.
+
+## Module autonome Activités et Réclamations
+
+Le projet historique de gestion des activités et des réclamations est conservé séparément dans `modules/gestion-activites-reclamations/` afin de ne pas remplacer le routeur, la configuration ou les tables du module médical.
+
+- Page d’accueil : `http://localhost/fichemedical/modules/gestion-activites-reclamations/`
+- Installation de sa base `sports_club_db` et détails : [`modules/gestion-activites-reclamations/README-RECLAMATIONS.md`](modules/gestion-activites-reclamations/README-RECLAMATIONS.md).
+- Les enregistrements vocaux locaux ne sont pas inclus dans Git; le dossier de stockage conserve sa protection Apache.
