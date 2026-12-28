@@ -33,6 +33,11 @@
 
     if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Adresse email invalide.';
 
+    if (f.hasAttribute('data-letters') && !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s'\-]*$/.test(v))
+      return label + ' ne doit contenir que des lettres.';
+    if (f.hasAttribute('data-phone') && !/^(\+216)?\d{8}$/.test(v.replace(/\s+/g, '')))
+      return 'Téléphone invalide (8 chiffres, ex. 71234567).';
+
     if (f.type === 'date') {
       if (f.hasAttribute('data-not-past')) {
         var today = new Date(); today.setHours(0, 0, 0, 0);
