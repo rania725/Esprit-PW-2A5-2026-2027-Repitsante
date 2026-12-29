@@ -38,8 +38,26 @@ function dateCourte(string $date): string
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mes messages — Répit Santé</title>
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
-<body class="messages-page">
+<body class="messages-page has-rs-bar" >
+<div class="rs-universal-bar">
+    <a class="rs-universal-brand" href="../../../../index.php?action=home">
+        <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
+        <span>Répit <strong>Santé</strong></span>
+    </a>
+    <nav class="rs-universal-links" aria-label="Navigation Répit Santé">
+        <a href="../../../../index.php?action=home">Accueil</a>
+        <a href="../../../../index.php?action=accueil">Rendez-vous</a>
+        <a href="../../../../Modules/ActivitiesComplaints/views/FrontOffice/index.php">Activités</a>
+        <a href="../../../../Modules/ActivitiesComplaints/views/FrontOffice/messages.php">Réclamations</a>
+        <a href="../../../../Modules/SponsorsEvents/index.php?page=public_events">Événements</a>
+        <a href="../../../../Modules/SponsorsEvents/index.php?page=public_sponsors">Sponsors</a>
+        <a href="../../../../index.html">Articles</a>
+        <a href="../../../../dons.html">Dons</a>
+        <a class="rs-cta" href="../../../../index.php?action=login">Mon espace</a>
+    </nav>
+</div>
     <header class="messages-header">
         <nav class="messages-nav" aria-label="Navigation principale">
             <a class="messages-brand" href="index.php" aria-label="Répit Santé, accueil">

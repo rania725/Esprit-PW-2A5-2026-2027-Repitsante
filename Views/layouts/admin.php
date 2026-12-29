@@ -1,36 +1,10 @@
 <?php
 $onDashboard = $section === 'dashboard';
 $isMedicalDoctor = $account->getRole() === 'medecin';
+$isService = $account->getRole() === 'responsable_service';
 $searchAction = $section === 'medical' ? 'medical' : ($section === 'blocked-users' ? 'blocked-users' : 'users');
 $medicalScriptPath = __DIR__ . '/../../Modules/Medical/views/assets/js/app.js';
-$navigation = $isMedicalDoctor ? [
-    ['route', 'Coordination médicale', url('medical'), $section === 'medical'],
-    ['users', 'Fiches médicales', url('records'), $section === 'medical-records'],
-    ['layers', 'Ordonnances', url('prescriptions'), $section === 'prescriptions'],
-    ['layers', 'Statistiques médicales', url('medical-statistics'), $section === 'medical-statistics'],
-    ['calendar', 'Calendrier', url('calendrier'), $section === 'calendar'],
-    ['calendar', 'Événements', url('public-events'), false],
-    ['grid', 'Articles', url('articles-page'), false],
-] : [
-    ['grid', 'Tableau de bord', url('admin'), $section === 'dashboard'],
-    ['users', 'Gestion des utilisateurs', url('users'), in_array($section, ['users', 'user-create', 'user-edit', 'user-details'], true)],
-    ['plus', 'Ajouter un utilisateur', url('user-create'), $section === 'user-create'],
-    ['layers', 'Statistiques', url('statistics'), $section === 'statistics'],
-    ['lock', 'Utilisateurs bloqués', url('blocked-users'), $section === 'blocked-users'],
-    ['user', 'Comptes & Notifications', 'admin/comptes.html', false],
-    ['calendar', 'Suivi des rendez-vous', url('admin_planning'), $section === 'planning'],
-    ['calendar', 'Créneaux', url('admin_creneaux'), $section === 'appointments'],
-    ['user', 'Médecins', url('admin_medecins'), $section === 'medecins'],
-    ['calendar', 'Rendez-vous', url('admin_rdv'), $section === 'rendez-vous'],
-    ['calendar', 'Calendrier', url('calendrier'), $section === 'calendar'],
-    ['route', 'Coordination médicale', url('admin-medical'), $section === 'medical'],
-    ['calendar', 'Sponsors & Événements', url('admin-events'), false],
-    ['layers', 'Activités & Réclamations', url('service-space'), false],
-    ['grid', 'Articles & Commentaires', 'admin/index.html', false],
-    ['plus', 'Dons de sang', 'admin/dons.html', false],
-    ['user', 'Profil administrateur', url('admin-profile'), $section === 'admin-profile'],
-    ['settings', 'Paramètres', url('admin-settings'), $section === 'settings'],
-];
+$rsNavPrefix = '';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -40,10 +14,12 @@ $navigation = $isMedicalDoctor ? [
     <title><?= e($title) ?> · Répit Santé</title>
     <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/style.css')) ?>">
     <link rel="stylesheet" href="<?= e(assetUrl('Modules/Integration/assets/css/modules.css')) ?>">
-    <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/repit-theme.css')) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('Modules/Integration/assets/css/phase2.css')) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/interface.css')) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/unified-shell.css') . '?v=' . filemtime(__DIR__ . '/../assets/css/unified-shell.css')) ?>">
     <script src="<?= e(assetUrl('Views/assets/js/dashboard.js')) ?>" defer></script>
-<?php if ($moduleAssets !== 'appointments'): ?>
-    <script src="<?= e(assetUrl('Views/assets/js/validation.js')) ?>" defer></script>
+    <?php if (($moduleAssets ?? '') !== 'appointments'): ?>
+        <script src="<?= e(assetUrl('Views/assets/js/validation.js')) ?>" defer></script>
     <?php endif; ?>
     <?php if (($moduleAssets ?? '') === 'appointments'): ?>
         <link rel="stylesheet" href="<?= e(assetUrl('Modules/Appointments/repitsante/assets/css/style.css') . '?v=' . filemtime(__DIR__ . '/../../Modules/Appointments/repitsante/assets/css/style.css')) ?>">
@@ -54,47 +30,45 @@ $navigation = $isMedicalDoctor ? [
 </head>
 <body class="admin-body">
     <aside class="sidebar">
-        <a class="sidebar-brand" href="<?= e(url($isMedicalDoctor ? 'medical' : 'admin')) ?>">
+        <a class="sidebar-brand" href="<?= e(url($isService ? 'service-space' : ($isMedicalDoctor ? 'medical' : 'admin'))) ?>">
             <img src="<?= e(assetUrl('Views/assets/img/logo-repit-sante.png')) ?>" alt="Répit Santé — Un parcours médical coordonné, moins de déplacements" width="292" height="269">
         </a>
-        <nav class="sidebar-nav" aria-label="<?= $isMedicalDoctor ? 'Espace médical' : 'Back Office' ?>">
-            <?php foreach ($navigation as [$symbol, $label, $href, $active]): ?>
-                <a href="<?= e($href) ?>"<?= $active ? ' aria-current="page"' : '' ?>>
-                    <?php $icon($symbol); ?><span><?= e($label) ?></span>
-                </a>
-            <?php endforeach; ?>
+        <nav class="sidebar-nav" id="rs-nav" aria-label="<?= e($isMedicalDoctor ? 'Espace médecin' : ($isService ? 'Espace service' : 'Administration')) ?>">
+            <?php require __DIR__ . '/../shared/sidebar-nav.php'; ?>
         </nav>
-        <img class="sidebar-hospital" src="<?= e(assetUrl('Views/assets/img/hopital.png')) ?>" alt="" width="311" height="209">
+        <div class="rs-sidebar-footer">
+            <div class="rs-sidebar-user">
+                <?php require __DIR__ . '/../shared/avatar.php'; ?>
+                <div class="rs-sidebar-user-meta">
+                    <strong><?= e($account->getFullName()) ?></strong>
+                    <span><?= e($account->roleLabel()) ?></span>
+                </div>
+            </div>
+            <form method="post" action="<?= e(url('logout')) ?>" style="margin:0;">
+                <?php require __DIR__ . '/csrf.php'; ?>
+                <button type="submit" class="rs-sidebar-logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7"/></svg>
+                    <span>Se déconnecter</span>
+                </button>
+            </form>
+            <a class="rs-sidebar-home-link" href="<?= e(url('home')) ?>">← Retour à l’accueil</a>
+        </div>
     </aside>
     <main class="admin-main">
         <header class="admin-header">
             <div class="page-heading">
+                <span class="eyebrow" style="color:#f32972;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;display:block;margin-bottom:2px;"><?= e($isMedicalDoctor ? 'Espace Médecin' : ($isService ? 'Espace Service' : 'Administration')) ?></span>
                 <h1><?= e($title) ?></h1>
-                <p><?= $onDashboard ? 'Vue générale et suivi des utilisateurs' : (in_array($section, ['medical', 'medical-records', 'prescriptions', 'medical-statistics'], true) ? 'Dossiers médicaux et prescriptions' : (in_array($section, ['planning', 'appointments', 'medecins', 'rendez-vous', 'calendar'], true) ? 'Créneaux et rendez-vous' : 'Gestion des comptes et des droits d’accès')) ?></p>
+                <p><?= $onDashboard ? 'Activité des services et des comptes.' : (in_array($section, ['medical', 'medical-records', 'prescriptions', 'medical-statistics'], true) ? 'Dossiers médicaux et prescriptions' : (in_array($section, ['planning', 'appointments', 'medecins', 'rendez-vous', 'calendar'], true) ? 'Créneaux et rendez-vous' : 'Gestion des comptes et des droits d’accès')) ?></p>
             </div>
             <div class="top-controls">
                 <?php if (isset($query)): ?>
                     <form class="search" action="index.php" method="get" role="search">
                         <input type="hidden" name="action" value="<?= e($searchAction) ?>">
                         <button type="submit" aria-label="Lancer la recherche"><?php $icon('search'); ?></button>
-                        <input type="search" name="q" aria-label="<?= $onDashboard ? 'Rechercher un parcours médical' : 'Rechercher un utilisateur' ?>" placeholder="<?= $onDashboard ? 'Rechercher un parcours médical…' : 'Rechercher un utilisateur…' ?>" value="<?= e($query ?? '') ?>" maxlength="150">
+                        <input type="search" name="q" aria-label="Rechercher" placeholder="Rechercher…" value="<?= e($query ?? '') ?>" maxlength="150">
                     </form>
                 <?php endif; ?>
-                <details class="account-menu">
-                    <summary>
-                        <img src="<?= e(assetUrl('Views/assets/img/avatar.png')) ?>" alt="" width="58" height="58">
-                        <span><?= e($account->getFullName()) ?></span>
-                        <?php $icon('down'); ?>
-                    </summary>
-                    <div class="account-dropdown">
-                        <strong><?= e($account->getUsername()) ?></strong>
-                        <a href="<?= e(url('dashboard')) ?>">Mon espace</a>
-                        <form method="post" action="<?= e(url('logout')) ?>">
-                            <?php require __DIR__ . '/csrf.php'; ?>
-                            <button type="submit">Se déconnecter</button>
-                        </form>
-                    </div>
-                </details>
             </div>
         </header>
         <?php if ($message !== null): ?>
@@ -119,6 +93,14 @@ $navigation = $isMedicalDoctor ? [
             </form>
         </div>
         <script src="<?= e(assetUrl('Modules/Appointments/repitsante/assets/js/chatbot.js')) ?>" defer></script>
+        <script>
+        document.querySelectorAll('[data-open-chatbot]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('chat-btn')?.click();
+            });
+        });
+        </script>
     <?php endif; ?>
 </body>
 </html>

@@ -7,8 +7,25 @@
     <title>Administration — Répit Santé</title>
     <link rel="stylesheet" href="views/assets/css/repit-sante.css">
     <script src="views/assets/js/repit-sante.js" defer></script>
+    <link rel="stylesheet" href="../../Views/assets/css/global-header.css">
 </head>
-<body class="admin-body">
+<body class="admin-body has-rs-bar" >
+<div class="rs-universal-bar">
+    <a class="rs-universal-brand" href="../../index.php?action=admin">
+        <img src="../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
+        <span>Répit <strong>Santé</strong></span>
+    </a>
+    <nav class="rs-universal-links" aria-label="Administration Répit Santé">
+        <a href="../../index.php?action=admin">Tableau de bord</a>
+        <a href="../../admin/index.html">Articles</a>
+        <a href="../../admin/commentaires.html">Commentaires</a>
+        <a href="../../admin/dons.html">Dons</a>
+        <a href="../../admin/comptes.html">Comptes &amp; Notifs</a>
+        <a href="../../Modules/SponsorsEvents/index.php?page=admin_dashboard">Événements &amp; Sponsors</a>
+        <a href="../../Modules/ActivitiesComplaints/views/BackOffice/reclamations.php">Réclamations</a>
+        <a class="rs-cta" href="../../index.php?action=home">Voir le site</a>
+    </nav>
+</div>
 <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar">
         <a class="admin-brand" href="?page=admin_dashboard">

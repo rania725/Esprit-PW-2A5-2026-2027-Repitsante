@@ -15,8 +15,25 @@ $activities = $controller->getAllActivities();
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sports Club - Activities List</title>
   <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
-<body>
+<body class="has-rs-bar">
+<div class="rs-universal-bar">
+    <a class="rs-universal-brand" href="../../../../index.php?action=admin">
+        <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
+        <span>Répit <strong>Santé</strong></span>
+    </a>
+    <nav class="rs-universal-links" aria-label="Administration Répit Santé">
+        <a href="../../../../index.php?action=admin">Tableau de bord</a>
+        <a href="../../../../admin/index.html">Articles</a>
+        <a href="../../../../admin/commentaires.html">Commentaires</a>
+        <a href="../../../../admin/dons.html">Dons</a>
+        <a href="../../../../admin/comptes.html">Comptes &amp; Notifs</a>
+        <a href="../../../../Modules/SponsorsEvents/index.php?page=admin_dashboard">Événements &amp; Sponsors</a>
+        <a href="../../../../Modules/ActivitiesComplaints/views/BackOffice/reclamations.php">Réclamations</a>
+        <a class="rs-cta" href="../../../../index.php?action=home">Voir le site</a>
+    </nav>
+</div>
 
   <nav class="navbar">
     <div class="container navbar__inner">

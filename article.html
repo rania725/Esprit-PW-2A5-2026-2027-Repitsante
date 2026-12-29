@@ -8,8 +8,26 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="assets/js/common.js" defer></script>
   <script src="assets/js/front-article.js" defer></script>
+    <link rel="stylesheet" href="Views/assets/css/global-header.css">
 </head>
-<body class="espace-front" data-api="api.php">
+<body class="espace-front has-rs-bar" data-api="api.php" >
+<div class="rs-universal-bar">
+    <a class="rs-universal-brand" href="index.php?action=home">
+        <img src="Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
+        <span>Répit <strong>Santé</strong></span>
+    </a>
+    <nav class="rs-universal-links" aria-label="Navigation Répit Santé">
+        <a href="index.php?action=home">Accueil</a>
+        <a href="index.php?action=accueil">Rendez-vous</a>
+        <a href="Modules/ActivitiesComplaints/views/FrontOffice/index.php">Activités</a>
+        <a href="Modules/ActivitiesComplaints/views/FrontOffice/messages.php">Réclamations</a>
+        <a href="Modules/SponsorsEvents/index.php?page=public_events">Événements</a>
+        <a href="Modules/SponsorsEvents/index.php?page=public_sponsors">Sponsors</a>
+        <a href="index.html">Articles</a>
+        <a href="dons.html">Dons</a>
+        <a class="rs-cta" href="index.php?action=login">Mon espace</a>
+    </nav>
+</div>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
 <header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"><span class="sr-only">Répit Santé</span></a><button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="index.html#articles">Articles</a><a href="dons.html">Dons de sang</a><a href="admin/index.html">Espace administration</a></nav></div><div class="access-tools"><button type="button" id="police-moins" aria-label="Réduire la taille du texte">A−</button><button type="button" id="police-plus" aria-label="Agrandir la taille du texte">A+</button><button type="button" id="contraste" aria-pressed="false">Contraste élevé</button><button type="button" id="lecture" aria-pressed="false">Écouter la page</button></div></header>

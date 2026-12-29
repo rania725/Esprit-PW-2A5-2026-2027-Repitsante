@@ -1,7 +1,7 @@
 <section class="public-page">
 <article class="card">
     <h2><?= e($event['sujet']) ?></h2>
-    <?php if ($event['affiche']): ?><p><img src="<?= e($event['affiche']) ?>" alt="Affiche de <?= e($event['sujet']) ?>"></p><?php endif; ?>
+    <?php if ($event['affiche']): ?><p><img src="<?= e(spResolveAsset((string) $event['affiche'])) ?>" alt="Affiche de <?= e($event['sujet']) ?>"></p><?php endif; ?>
     <p><strong>Date :</strong> <?= e($event['date']) ?></p>
     <p><strong>Heure :</strong> <?= e(substr((string) $event['heure'], 0, 5)) ?></p>
     <p><strong>Lieu :</strong> <?= e($event['lieu']) ?></p>
@@ -16,7 +16,7 @@
     <?php if ($sponsors): ?>
         <h3>Sponsors</h3>
         <?php foreach ($sponsors as $sponsor): ?>
-            <?php if ($sponsor['logo']): ?><img src="<?= e($sponsor['logo']) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"><?php endif; ?>
+            <?php if ($sponsor['logo']): ?><img src="<?= e(spResolveAsset((string) $sponsor['logo'])) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"><?php endif; ?>
             <p><?= e($sponsor['nom']) ?> — prospect, partenariat à confirmer</p>
         <?php endforeach; ?>
     <?php endif; ?>

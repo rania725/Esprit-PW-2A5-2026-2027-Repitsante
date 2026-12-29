@@ -15,6 +15,7 @@
                     <a class="button" href="<?= e(url(match ($account->getRole()) {
                         'admin' => 'admin',
                         'medecin' => 'medical',
+                        'responsable_service' => 'service-space',
                         default => 'dashboard',
                     })) ?>">Accéder à mon espace</a>
                 <?php else: ?>
@@ -117,6 +118,46 @@
     </div>
 </section>
 
+<section class="home-services home-reveal" id="services-integres" aria-labelledby="modules-title" style="padding-top:24px;">
+    <div class="home-section-heading">
+        <p class="home-eyebrow">Écosystème Répit Santé</p>
+        <h2 id="modules-title">Tous nos services sur une seule plateforme</h2>
+        <p>Accédez directement aux modules intégrés : rendez-vous, fiches médicales, activités, événements, articles et dons de sang.</p>
+    </div>
+    <div class="home-service-grid">
+        <a class="home-service-card" href="<?= e(url('accueil')) ?>" style="text-decoration:none;color:inherit;">
+            <span class="home-service-icon" aria-hidden="true">01</span>
+            <h3>Rendez-vous &amp; Créneaux</h3>
+            <p>Consultez le calendrier, choisissez un médecin et réservez votre créneau en ligne.</p>
+        </a>
+        <a class="home-service-card" href="<?= e(url('my-record')) ?>" style="text-decoration:none;color:inherit;">
+            <span class="home-service-icon" aria-hidden="true">02</span>
+            <h3>Fiches &amp; Ordonnances</h3>
+            <p>Accès sécurisé à votre dossier médical, téléchargement PDF et suivi coordonné.</p>
+        </a>
+        <a class="home-service-card" href="Modules/ActivitiesComplaints/views/FrontOffice/index.php" style="text-decoration:none;color:inherit;">
+            <span class="home-service-icon" aria-hidden="true">03</span>
+            <h3>Activités &amp; Réclamations</h3>
+            <p>Ateliers adaptés, notifications temps réel, dictée vocale et suivi des demandes.</p>
+        </a>
+        <a class="home-service-card" href="Modules/SponsorsEvents/index.php?page=public_events" style="text-decoration:none;color:inherit;">
+            <span class="home-service-icon" aria-hidden="true">04</span>
+            <h3>Événements &amp; Sponsors</h3>
+            <p>Découvrez nos événements santé et les partenaires engagés à nos côtés.</p>
+        </a>
+        <a class="home-service-card" href="index.html" style="text-decoration:none;color:inherit;">
+            <span class="home-service-icon" aria-hidden="true">05</span>
+            <h3>Articles &amp; Conseils</h3>
+            <p>Ressources validées et espace de commentaires modéré pour s’informer sereinement.</p>
+        </a>
+        <a class="home-service-card" href="dons.html" style="text-decoration:none;color:inherit;">
+            <span class="home-service-icon" aria-hidden="true">06</span>
+            <h3>Dons de sang</h3>
+            <p>Consultez les demandes validées et déposez ou suivez votre demande solidaire.</p>
+        </a>
+    </div>
+</section>
+
 <section class="home-contact home-reveal" id="contact" aria-labelledby="contact-title">
     <div>
         <p class="home-eyebrow">À vos côtés</p>
@@ -125,7 +166,7 @@
     </div>
     <div class="button-row">
         <?php if (isset($account)): ?>
-            <a class="button" href="<?= e(url($account->getRole() === 'admin' ? 'admin' : 'dashboard')) ?>">Accéder à mon espace</a>
+            <a class="button" href="<?= e(url(match ($account->getRole()) { 'admin' => 'admin', 'medecin' => 'medical', 'responsable_service' => 'service-space', default => 'dashboard' })) ?>">Accéder à mon espace</a>
         <?php else: ?>
             <a class="button" href="<?= e(url('register')) ?>">Créer un compte</a>
         <?php endif; ?>

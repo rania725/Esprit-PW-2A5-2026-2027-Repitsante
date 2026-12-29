@@ -7,17 +7,40 @@ final class GeminiApiException extends RuntimeException
 
 final class GeminiApi
 {
-    private const MODEL = 'gemini-3.5-flash-lite';
+    private const DEFAULT_MODEL = 'gemini-2.5-flash';
+
+    public static function isConfigured(): bool
+    {
+        return trim((string) getenv('GEMINI_API_KEY')) !== '';
+    }
+
+    public static function model(): string
+    {
+        $model = trim((string) (getenv('GEMINI_MODEL') ?: self::DEFAULT_MODEL));
+        if (preg_match('/^gemini-[a-z0-9.-]+$/D', $model) !== 1) {
+            return self::DEFAULT_MODEL;
+        }
+        return $model;
+    }
 
     public static function generate(array $contents, string $systemInstruction, array $generationConfig): string
     {
+        $privateCfg = dirname(__DIR__, 3) . '/config/private.php';
+        if (is_file($privateCfg)) {
+            require_once $privateCfg;
+        }
+
         $apiKey = trim((string) getenv('GEMINI_API_KEY'));
         if ($apiKey === '') {
-            throw new GeminiApiException('Gemini n’est pas configuré. Définissez GEMINI_API_KEY côté serveur puis redémarrez Apache.');
+            throw new GeminiApiException(
+                'Gemini n’est pas encore configuré : renseignez GEMINI_API_KEY dans C:\xampp\repit-private\Projet-Final.ini (recommandé) ou .env, puis rechargez la page.'
+            );
         }
         if (!function_exists('curl_init')) {
-            throw new GeminiApiException('Gemini est indisponible : activez l’extension PHP cURL dans le php.ini utilisé par Apache.');
+            throw new GeminiApiException('Gemini est indisponible : activez l’extension PHP cURL dans php.ini.');
         }
+
+        $model = self::model();
 
         try {
             $requestBody = json_encode([
@@ -29,7 +52,7 @@ final class GeminiApi
             throw new GeminiApiException('Les données du dossier ne peuvent pas être préparées pour Gemini.', 0, $exception);
         }
 
-        $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . self::MODEL . ':generateContent');
+        $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent');
         if ($curl === false) {
             throw new GeminiApiException('Impossible de démarrer la connexion à Gemini.');
         }

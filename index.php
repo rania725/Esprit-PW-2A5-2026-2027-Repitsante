@@ -5,6 +5,7 @@ if (getenv('REPIT_DB_NAME') === false || getenv('REPIT_DB_NAME') === '') {
     putenv('REPIT_DB_NAME=repit_sante_final');
 }
 
+require_once __DIR__ . '/config/private.php';
 require_once __DIR__ . '/config/http.php';
 require_once __DIR__ . '/config/mailer.php';
 require_once __DIR__ . '/config/sms.php';

@@ -25,6 +25,6 @@ $value = function (string $key) use ($values, $sponsor) {
         <?php endforeach; ?>
     </select>
     <label for="logo">Logo (JPG, PNG ou WEBP, 5 Mo maximum)</label><input id="logo" type="file" name="logo" accept="image/jpeg,image/png,image/webp">
-    <?php if (!empty($sponsor['logo'])): ?><p>Logo actuel : <img src="<?= e($sponsor['logo']) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"></p><?php endif; ?>
+    <?php if (!empty($sponsor['logo'])): ?><p>Logo actuel : <img src="<?= e(spResolveAsset((string) $sponsor['logo'])) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"></p><?php endif; ?>
     <p><button type="submit">Enregistrer</button> <a href="?page=sponsors">Annuler</a></p>
 </form>

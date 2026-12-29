@@ -1,5 +1,5 @@
 <h2><?= e($event['sujet']) ?></h2>
-<?php if ($event['affiche']): ?><p><img src="<?= e($event['affiche']) ?>" alt="Affiche de <?= e($event['sujet']) ?>"></p><?php endif; ?>
+<?php if ($event['affiche']): ?><p><img src="<?= e(spResolveAsset((string) $event['affiche'])) ?>" alt="Affiche de <?= e($event['sujet']) ?>"></p><?php endif; ?>
 <p><strong>Description :</strong> <?= e($event['description']) ?></p>
 <p><strong>Date :</strong> <?= e($event['date']) ?></p>
 <p><strong>Heure :</strong> <?= e(substr((string) $event['heure'], 0, 5)) ?></p>

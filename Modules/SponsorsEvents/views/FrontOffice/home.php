@@ -80,7 +80,7 @@
     <?php else: ?>
         <div class="event-preview-grid"><?php foreach ($events as $event): ?>
             <article class="event-preview-card">
-                <?php if ($event['affiche']): ?><img src="<?= e($event['affiche']) ?>" alt="Affiche de <?= e($event['sujet']) ?>"><?php else: ?><div class="event-placeholder">RS</div><?php endif; ?>
+                <?php if ($event['affiche']): ?><img src="<?= e(spResolveAsset((string) $event['affiche'])) ?>" alt="Affiche de <?= e($event['sujet']) ?>"><?php else: ?><div class="event-placeholder">RS</div><?php endif; ?>
                 <div><span class="event-date"><?= e($event['date']) ?></span><h3><?= e($event['sujet']) ?></h3><p><?= e($event['type']) ?> · <?= $event['en_ligne'] ? 'En ligne' : 'En présentiel' ?></p><a class="text-link" href="?page=public_event_show&amp;id=<?= (int) $event['idE'] ?>">En savoir plus <span>→</span></a></div>
             </article>
         <?php endforeach; ?></div>

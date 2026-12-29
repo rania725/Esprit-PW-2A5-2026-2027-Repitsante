@@ -1,0 +1,96 @@
+/* Barre de navigation universelle Répit Santé (pages HTML & modules intégrés) */
+.rs-universal-bar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 12px clamp(16px, 4vw, 56px);
+    background: #ffffff;
+    border-bottom: 1px solid #f0dce5;
+    box-shadow: 0 4px 18px rgba(8, 38, 83, 0.05);
+    font-family: "Segoe UI", system-ui, Arial, sans-serif;
+}
+.rs-universal-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #082653 !important;
+    text-decoration: none !important;
+    font-size: 1.3rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.rs-universal-brand img {
+    width: 44px;
+    height: 41px;
+    object-fit: contain;
+    display: block;
+}
+.rs-universal-brand strong {
+    color: #f32972;
+}
+.rs-universal-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+.rs-universal-links a {
+    color: #082653 !important;
+    text-decoration: none !important;
+    font-size: 0.94rem;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 999px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.rs-universal-links a:hover {
+    background: #fff0f7;
+    color: #c5215c !important;
+}
+.rs-universal-links a.rs-cta {
+    background: #f32972;
+    color: #ffffff !important;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(243, 41, 114, 0.2);
+}
+.rs-universal-links a.rs-cta:hover {
+    background: #c5215c;
+    color: #ffffff !important;
+}
+/* Masquer les anciens bandeaux dupliqués quand la barre unifiée est présente */
+.has-rs-bar > header.site-header,
+.has-rs-bar > header.topbar,
+.has-rs-bar > header.admin-topbar,
+.has-rs-bar > header.front-header,
+.has-rs-bar > header.messages-header,
+.has-rs-bar > header.service-header,
+.has-rs-bar > div > header.site-header,
+.has-rs-bar > div > header.front-header,
+.has-rs-bar > div > header.admin-topbar,
+.has-rs-bar > div > header.messages-header,
+.has-rs-bar > div > header.service-header,
+.has-rs-bar .admin-shell > header.admin-topbar,
+.has-rs-bar .page-wrap > header.front-header {
+    display: none !important;
+}
+.has-rs-bar > header:not(.page-heading):has(nav),
+.has-rs-bar .service-shell > header.service-header {
+    display: none !important;
+}
+body.has-rs-bar {
+    background: #fff2f8 !important;
+    color: #082653 !important;
+    margin: 0 !important;
+}
+@media (max-width: 780px) {
+    .rs-universal-bar { padding: 10px 14px; gap: 8px; }
+    .rs-universal-links { gap: 4px 6px; }
+    .rs-universal-links a { font-size: 0.85rem; padding: 6px 8px; }
+}

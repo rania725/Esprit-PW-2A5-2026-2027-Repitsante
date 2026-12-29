@@ -5,15 +5,54 @@ final class DashboardController
 {
     public function show(UserModel $account): void
     {
+        $pdo = Database::getConnection();
         $stats = UserModel::statistics();
-        $metrics = [
-            ['users', (string) $stats['total'], 'Utilisateurs au total'],
-            ['check', (string) $stats['active'], 'Utilisateurs actifs'],
-            ['lock', (string) $stats['blocked'], 'Utilisateurs bloqués'],
-            ['plus', (string) $stats['new_users'], 'Nouvelles inscriptions (30 j)'],
+        $count = static function (string $sql) use ($pdo): int {
+            try {
+                return (int) $pdo->query($sql)->fetchColumn();
+            } catch (Throwable) {
+                return 0;
+            }
+        };
+
+        $kpis = [
+            'users' => $stats['total'],
+            'medecins' => $count('SELECT COUNT(*) FROM medecin'),
+            'rdv' => $count('SELECT COUNT(*) FROM rendez_vous'),
+            'rdv_actifs' => $count("SELECT COUNT(*) FROM rendez_vous WHERE statut = 'actif'"),
+            'creneaux' => $count('SELECT COUNT(*) FROM creneau'),
+            'creneaux_libres' => $count('SELECT COUNT(*) FROM creneau WHERE disponibilite = 1'),
+            'activites' => $count('SELECT COUNT(*) FROM activity'),
+            'reclamations' => $count('SELECT COUNT(*) FROM reclamation'),
+            'reclamations_new' => $count("SELECT COUNT(*) FROM reclamation WHERE statut = 'nouvelle'"),
+            'evenements' => $count('SELECT COUNT(*) FROM Evenement'),
+            'sponsors' => $count('SELECT COUNT(*) FROM Sponsor'),
+            'articles' => $count('SELECT COUNT(*) FROM article'),
+            'articles_pub' => $count("SELECT COUNT(*) FROM article WHERE statut = 'publie'"),
+            'commentaires' => $count('SELECT COUNT(*) FROM commentaire'),
+            'commentaires_wait' => $count("SELECT COUNT(*) FROM commentaire WHERE statut = 'en_attente'"),
+            'dons' => $count('SELECT COUNT(*) FROM demande_don'),
+            'dons_wait' => $count("SELECT COUNT(*) FROM demande_don WHERE statut = 'en_attente'"),
+            'abonnements' => $count('SELECT COUNT(*) FROM subscription'),
+            'services_users' => $count("SELECT COUNT(*) FROM users WHERE role = 'responsable_service'"),
         ];
+
+        $monthlyUsers = [];
+        try {
+            $rows = $pdo->query(
+                "SELECT DATE_FORMAT(created_at, '%Y-%m') AS mois, COUNT(*) AS total
+                 FROM users
+                 GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+                 ORDER BY mois DESC
+                 LIMIT 6"
+            )->fetchAll();
+            $monthlyUsers = array_reverse($rows);
+        } catch (Throwable) {
+            $monthlyUsers = [];
+        }
+
         $section = 'dashboard';
-        render('admin/dashboard', 'Tableau de bord', compact('account', 'metrics', 'stats', 'section'), 'admin');
+        render('admin/dashboard', 'Tableau de bord', compact('account', 'stats', 'kpis', 'monthlyUsers', 'section'), 'admin');
     }
 
     public function medical(UserModel $account, string $query): void

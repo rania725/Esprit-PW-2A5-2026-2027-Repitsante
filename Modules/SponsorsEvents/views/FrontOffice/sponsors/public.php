@@ -4,7 +4,7 @@
 <div class="event-card-grid sponsor-card-grid">
 <?php foreach ($sponsors as $sponsor): ?>
     <article class="event-card sponsor-card">
-        <?php if ($sponsor['logo']): ?><img class="sponsor-logo" src="<?= e($sponsor['logo']) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"><?php else: ?><div class="event-card-placeholder">PARTENAIRE</div><?php endif; ?>
+        <?php if ($sponsor['logo']): ?><img class="sponsor-logo" src="<?= e(spResolveAsset((string) $sponsor['logo'])) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"><?php else: ?><div class="event-card-placeholder">PARTENAIRE</div><?php endif; ?>
         <div class="event-card-content sponsor-card-content">
             <h3><?= e($sponsor['nom']) ?></h3>
             <p><strong><?= e($sponsor['categorie']) ?></strong> · <?= e($sponsor['type_partenariat']) ?></p>

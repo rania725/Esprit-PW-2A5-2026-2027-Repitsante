@@ -33,6 +33,6 @@ $value = function (string $key, $fallback = '') use ($values, $event) {
         <?php endforeach; ?>
     </select>
     <label for="affiche">Affiche (JPG, PNG ou WEBP, 5 Mo maximum)</label><input id="affiche" type="file" name="affiche" accept="image/jpeg,image/png,image/webp">
-    <?php if (!empty($event['affiche'])): ?><p>Image actuelle : <img src="<?= e($event['affiche']) ?>" alt="Affiche de l’événement"></p><?php endif; ?>
+    <?php if (!empty($event['affiche'])): ?><p>Image actuelle : <img src="<?= e(spResolveAsset((string) $event['affiche'])) ?>" alt="Affiche de l’événement"></p><?php endif; ?>
     <p><button type="submit">Enregistrer</button> <a href="?page=events">Annuler</a></p>
 </form>

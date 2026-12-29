@@ -35,8 +35,25 @@ foreach ($toutes as $item) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des réclamations — Répit Santé</title>
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
-<body class="service-page">
+<body class="service-page has-rs-bar" >
+<div class="rs-universal-bar">
+    <a class="rs-universal-brand" href="../../../../index.php?action=admin">
+        <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
+        <span>Répit <strong>Santé</strong></span>
+    </a>
+    <nav class="rs-universal-links" aria-label="Administration Répit Santé">
+        <a href="../../../../index.php?action=admin">Tableau de bord</a>
+        <a href="../../../../admin/index.html">Articles</a>
+        <a href="../../../../admin/commentaires.html">Commentaires</a>
+        <a href="../../../../admin/dons.html">Dons</a>
+        <a href="../../../../admin/comptes.html">Comptes &amp; Notifs</a>
+        <a href="../../../../Modules/SponsorsEvents/index.php?page=admin_dashboard">Événements &amp; Sponsors</a>
+        <a href="../../../../Modules/ActivitiesComplaints/views/BackOffice/reclamations.php">Réclamations</a>
+        <a class="rs-cta" href="../../../../index.php?action=home">Voir le site</a>
+    </nav>
+</div>
     <header class="service-header">
         <a class="service-brand" href="../FrontOffice/messages.php"><img src="../assets/img/repit-sante-logo.png" alt="Répit Santé"></a>
         <div><span class="service-role"><?= e($utilisateur['role'] === 'administrateur' ? 'Administrateur' : 'Espace service') ?></span><a class="service-front-link" href="../FrontOffice/profile.php">Mon profil · <?= e($utilisateur['nom']) ?></a><a class="service-front-link" href="../FrontOffice/logout.php">Déconnexion</a></div>

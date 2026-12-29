@@ -1,5 +1,5 @@
 <h2><?= e($sponsor['nom']) ?></h2>
-<?php if ($sponsor['logo']): ?><p><img src="<?= e($sponsor['logo']) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"></p><?php endif; ?>
+<?php if ($sponsor['logo']): ?><p><img src="<?= e(spResolveAsset((string) $sponsor['logo'])) ?>" alt="Logo de <?= e($sponsor['nom']) ?>"></p><?php endif; ?>
 <p><strong>Description :</strong> <?= e($sponsor['description']) ?></p>
 <p><strong>Catégorie :</strong> <?= e($sponsor['categorie']) ?></p>
 <p><strong>Type de partenariat :</strong> <?= e($sponsor['type_partenariat']) ?></p>

@@ -68,6 +68,16 @@ final class UserModel
         return $this->role;
     }
 
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'admin' => 'Administrateur',
+            'medecin' => 'Médecin',
+            'responsable_service' => 'Responsable de service',
+            default => 'Utilisateur',
+        };
+    }
+
     public function getCreatedAt(): string
     {
         return $this->createdAt;

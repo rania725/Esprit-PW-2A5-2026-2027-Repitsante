@@ -11,6 +11,7 @@ $autoload = dirname(__DIR__) . '/vendor/autoload.php';
 if (is_file($autoload)) {
     require_once $autoload;
 }
+require_once __DIR__ . '/private.php';
 require_once __DIR__ . '/database.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -53,7 +54,10 @@ final class DonMailer
             $mail->SMTPAuth = true;
             $mail->Username = (string) getenv('SMTP_USER');
             $mail->Password = (string) getenv('SMTP_PASS');
-            $mail->SMTPSecure = $mail->Port === 465 ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+            $sec = strtolower(trim((string) (getenv('SMTP_SECURITY') ?: '')));
+            $mail->SMTPSecure = ($sec === 'smtps' || $mail->Port === 465)
+                ? PHPMailer::ENCRYPTION_SMTPS
+                : PHPMailer::ENCRYPTION_STARTTLS;
 
             $from = (string) (getenv('SMTP_FROM') ?: getenv('REPIT_MAIL_FROM'));
             $mail->setFrom($from, 'Répit Santé');

@@ -26,7 +26,7 @@
 <div class="event-card-grid">
 <?php foreach ($events as $event): ?>
     <article class="event-card">
-        <?php if ($event['affiche']): ?><img src="<?= e($event['affiche']) ?>" alt="Affiche de <?= e($event['sujet']) ?>"><?php else: ?><div class="event-card-placeholder">SPORT</div><?php endif; ?>
+        <?php if ($event['affiche']): ?><img src="<?= e(spResolveAsset((string) $event['affiche'])) ?>" alt="Affiche de <?= e($event['sujet']) ?>"><?php else: ?><div class="event-card-placeholder">SPORT</div><?php endif; ?>
         <div class="event-card-content">
             <span class="event-status"><?= e(str_replace(array('a_venir', 'en_cours', 'termine'), array('À venir', 'En cours', 'Terminé'), $event['statut'])) ?></span>
             <h3><?= e($event['sujet']) ?></h3>
