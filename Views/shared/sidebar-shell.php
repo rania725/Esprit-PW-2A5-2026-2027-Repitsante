@@ -87,8 +87,28 @@ function rsRenderSidebarHeader(string $basePrefix, string $activeKey = '', strin
         body.rs-shell-active .rs-shell-main > header.messages-header,
         body.rs-shell-active .rs-shell-main > header.service-header,
         body.rs-shell-active .rs-shell-main .service-shell > header.service-header,
-        body.rs-shell-active .rs-shell-main .messages-shell > header.messages-header {
+        body.rs-shell-active .rs-shell-main .messages-shell > header.messages-header,
+        body.rs-shell-active .rs-shell-main .service-sidebar,
+        body.rs-shell-active .rs-shell-main aside.sidebar,
+        body.rs-shell-active .rs-shell-main aside.admin-sidebar {
             display: none !important;
+        }
+        body.rs-shell-active .rs-shell-main .service-layout,
+        body.rs-shell-active .rs-shell-main .backoffice-layout,
+        body.rs-shell-active .rs-shell-main .admin-layout,
+        body.rs-shell-active .rs-shell-main .dashboard-layout,
+        body.rs-shell-active .rs-shell-main .layout {
+            display: block !important;
+            grid-template-columns: 1fr !important;
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+        body.rs-shell-active .rs-shell-main .service-main,
+        body.rs-shell-active .rs-shell-main .main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
         }
         body.rs-shell-active > .rs-shell-sidebar {
             position: sticky !important;
@@ -166,6 +186,9 @@ function rsRenderSidebarHeader(string $basePrefix, string $activeKey = '', strin
         document.body.classList.add('rs-shell-active', 'admin-body');
         document.body.classList.remove('has-rs-bar');
     </script>
+    <?php if (is_file(dirname(__DIR__, 2) . '/Views/assets/js/rs-form-validate.js')): ?>
+        <script src="<?= e($basePrefix . 'Views/assets/js/rs-form-validate.js') ?>" defer></script>
+    <?php endif; ?>
     <?php if (is_file(dirname(__DIR__, 2) . '/Modules/Appointments/repitsante/assets/js/chatbot.js')): ?>
         <script src="<?= e($basePrefix . 'Modules/Appointments/repitsante/assets/js/chatbot.js') ?>" defer></script>
     <?php endif; ?>

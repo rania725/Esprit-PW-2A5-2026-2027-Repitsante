@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="<?= e(assetUrl('Modules/Medical/views/assets/vendor/sweetalert2/sweetalert2.min.css') . '?v=' . filemtime(__DIR__ . '/../assets/vendor/sweetalert2/sweetalert2.min.css')) ?>">
     <script src="<?= e(assetUrl('Modules/Medical/views/assets/vendor/sweetalert2/sweetalert2.all.min.js') . '?v=' . filemtime(__DIR__ . '/../assets/vendor/sweetalert2/sweetalert2.all.min.js')) ?>" defer></script>
     <script src="<?= e(assetUrl('Modules/Medical/views/assets/js/app.js') . '?v=' . filemtime(__DIR__ . '/../assets/js/app.js')) ?>" defer></script>
+    <script src="<?= e(assetUrl('Views/assets/js/rs-form-validate.js') . '?v=' . filemtime(dirname(__DIR__, 4) . '/Views/assets/js/rs-form-validate.js')) ?>" defer></script>
 </head>
 <body class="front-layout">
 <?php if ($isPatient): ?>

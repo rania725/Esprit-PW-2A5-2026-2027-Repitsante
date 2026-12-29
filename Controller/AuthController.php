@@ -181,19 +181,19 @@ final class AuthController
             $statement->execute([$account->getId()]);
             $passwordHash = $statement->fetchColumn();
             if ($current === '') {
-                $errors['current_password'] = 'Le mot de passe actuel est obligatoire.';
+                $errors['current_password'] = 'Veuillez saisir votre mot de passe actuel.';
             } elseif (!is_string($passwordHash) || !password_verify($current, $passwordHash)) {
                 $errors['current_password'] = 'Le mot de passe actuel est incorrect.';
             }
             if (!$this->validPassword($password, 8)) {
                 $errors['password'] = $password === ''
-                    ? 'Le nouveau mot de passe est obligatoire.'
-                    : 'Choisis un mot de passe d’au moins 8 caractères et de 72 octets maximum.';
+                    ? 'Veuillez saisir votre nouveau mot de passe.'
+                    : 'Le nouveau mot de passe ne respecte pas les règles de sécurité (8 caractères minimum, 72 octets maximum).';
             }
             if ($confirmation === '') {
-                $errors['password_confirm'] = 'La confirmation du mot de passe est obligatoire.';
+                $errors['password_confirm'] = 'Veuillez confirmer votre nouveau mot de passe.';
             } elseif ($password !== $confirmation) {
-                $errors['password_confirm'] = 'Les deux mots de passe doivent être identiques.';
+                $errors['password_confirm'] = 'Les mots de passe ne correspondent pas.';
             }
             if ($errors === []) {
                 $statement = Database::getConnection()->prepare('UPDATE users SET password = ? WHERE id = ?');

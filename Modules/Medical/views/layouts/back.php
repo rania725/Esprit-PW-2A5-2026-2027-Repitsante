@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/unified-shell.css') . '?v=' . filemtime(dirname(__DIR__, 4) . '/Views/assets/css/unified-shell.css')) ?>">
     <script src="<?= e(assetUrl('Modules/Medical/views/assets/vendor/sweetalert2/sweetalert2.all.min.js')) ?>" defer></script>
     <script src="<?= e(assetUrl('Modules/Medical/views/assets/js/app.js') . '?v=' . filemtime(__DIR__ . '/../assets/js/app.js')) ?>" defer></script>
+    <script src="<?= e(assetUrl('Views/assets/js/rs-form-validate.js') . '?v=' . filemtime(dirname(__DIR__, 4) . '/Views/assets/js/rs-form-validate.js')) ?>" defer></script>
 </head>
 <body class="back-layout">
 <div class="admin-shell">

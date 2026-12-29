@@ -49,8 +49,9 @@ $defaultRoleEyebrow = match ($account->getRole()) {
         <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/' . ($section === 'messages' ? 'messaging' : 'profile') . '.css') . '?v=' . filemtime(__DIR__ . '/../assets/css/' . ($section === 'messages' ? 'messaging' : 'profile') . '.css')) ?>">
     <?php endif; ?>
     <script src="<?= e(assetUrl('Views/assets/js/dashboard.js')) ?>" defer></script>
+    <script src="<?= e(assetUrl('Views/assets/js/rs-form-validate.js') . '?v=' . filemtime(__DIR__ . '/../assets/js/rs-form-validate.js')) ?>" defer></script>
     <?php if (($moduleAssets ?? '') !== 'appointments'): ?>
-        <script src="<?= e(assetUrl('Views/assets/js/validation.js')) ?>" defer></script>
+        <script src="<?= e(assetUrl('Views/assets/js/validation.js') . '?v=' . filemtime(__DIR__ . '/../assets/js/validation.js')) ?>" defer></script>
     <?php endif; ?>
     <?php if (($moduleAssets ?? '') === 'appointments'): ?>
         <link rel="stylesheet" href="<?= e(assetUrl('Modules/Appointments/repitsante/assets/css/style.css') . '?v=' . filemtime(__DIR__ . '/../../Modules/Appointments/repitsante/assets/css/style.css')) ?>">

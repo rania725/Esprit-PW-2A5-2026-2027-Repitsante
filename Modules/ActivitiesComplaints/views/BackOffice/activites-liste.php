@@ -50,6 +50,7 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-activities');
   </nav>
 
   <div class="backoffice-layout">
+    <?php if (empty($rsShellOpen)): ?>
     <aside class="sidebar">
       <div class="sidebar-brand">BackOffice</div>
       <ul class="sidebar-nav">
@@ -62,6 +63,7 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-activities');
         <li><a href="../../../../index.php?action=logout">Déconnexion</a></li>
       </ul>
     </aside>
+    <?php endif; ?>
 
     <main class="main-content">
       <div class="container">

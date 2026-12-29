@@ -28,6 +28,7 @@
     <?php if (($section ?? '') === 'home'): ?>
         <script src="<?= e(assetUrl('Views/assets/js/home.js') . '?v=' . filemtime(__DIR__ . '/../assets/js/home.js')) ?>" defer></script>
     <?php endif; ?>
+    <script src="<?= e(assetUrl('Views/assets/js/rs-form-validate.js') . '?v=' . filemtime(__DIR__ . '/../assets/js/rs-form-validate.js')) ?>" defer></script>
     <script src="<?= e(assetUrl('Views/assets/js/validation.js') . '?v=' . filemtime($validationScriptPath)) ?>" defer></script>
 </head>
 <body class="front-body<?= ($section ?? '') === 'messages' ? ' messages-page' : '' ?>">

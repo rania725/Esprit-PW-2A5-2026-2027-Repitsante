@@ -64,12 +64,14 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-reclamations');
         <div><span class="service-role"><?= e($utilisateur['role'] === 'administrateur' ? 'Administrateur' : 'Espace service') ?></span><a class="service-front-link" href="../../../../index.php?action=dashboard">Mon profil · <?= e($utilisateur['nom']) ?></a><a class="service-front-link" href="../../../../index.php?action=logout">Déconnexion</a></div>
     </header>
     <div class="service-layout">
+        <?php if (empty($rsShellOpen)): ?>
         <aside class="service-sidebar">
             <p class="sidebar-label">Répit Santé</p>
             <a href="index.php">Activités</a>
             <a class="active" href="reclamations.php">Réclamations <span>Suivi</span></a>
             <?php if ($utilisateur['role'] === 'administrateur'): ?><a href="utilisateurs.php">Utilisateurs et accès</a><?php endif; ?>
         </aside>
+        <?php endif; ?>
         <main class="service-content">
             <div class="service-page-title">
                 <div><p class="eyebrow">Messages et suivi</p><h1>Réclamations</h1><p>Consultez les demandes et répondez aux patients.</p></div>

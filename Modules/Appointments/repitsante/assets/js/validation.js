@@ -58,21 +58,33 @@
 
   function showError(f, msg) {
     var holder = f.parentNode.querySelector('.field-error[data-for="' + f.name + '"]');
+    if (!msg) {
+      if (holder) holder.remove();
+      f.classList.remove('invalid', 'rs-invalid');
+      f.removeAttribute('aria-invalid');
+      return;
+    }
     if (!holder) {
       holder = document.createElement('div');
-      holder.className = 'field-error';
+      holder.className = 'field-error rs-inline-error';
       holder.setAttribute('data-for', f.name);
+      holder.setAttribute('role', 'alert');
       f.insertAdjacentElement('afterend', holder);
     }
     holder.textContent = msg;
-    f.classList.toggle('invalid', !!msg);
+    f.classList.add('invalid', 'rs-invalid');
+    f.setAttribute('aria-invalid', 'true');
   }
 
   document.querySelectorAll('form[data-validate]').forEach(function (form) {
+    form.setAttribute('novalidate', '');
     var fields = form.querySelectorAll('input:not([type=hidden]):not([type=checkbox]), select, textarea');
 
     fields.forEach(function (f) {
       f.addEventListener('blur', function () { showError(f, checkField(f)); });
+      f.addEventListener('input', function () {
+        if (f.classList.contains('rs-invalid')) showError(f, checkField(f));
+      });
       f.addEventListener('change', function () { showError(f, checkField(f)); });
     });
 

@@ -76,7 +76,8 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-subscriptions');
   </nav>
 
    <div class="backoffice-layout">
-        <aside class="sidebar">
+    <?php if (empty($rsShellOpen)): ?>
+    <aside class="sidebar">
       <div class="sidebar-brand">BackOffice</div>
       <ul class="sidebar-nav">
           <li><a href="index.php">Activities</a></li>
@@ -87,6 +88,7 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-subscriptions');
          <li><a href="reclamations.php">Messages et réclamations</a></li>
       </ul>
     </aside>
+    <?php endif; ?>
 
     <main class="main-content">
     <div class="container">
