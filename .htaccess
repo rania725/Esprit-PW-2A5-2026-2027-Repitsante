@@ -4,3 +4,7 @@ DirectoryIndex index.php
 <FilesMatch "^(?:\.ht|\.git)">
     Require all denied
 </FilesMatch>
+
+<Files ".env">
+    Require all denied
+</Files>
