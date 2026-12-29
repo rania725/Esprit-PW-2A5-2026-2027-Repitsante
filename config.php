@@ -1,26 +1,24 @@
 <?php
-declare(strict_types=1);
+class config {
+    private static $pdo = null;
 
-class config
-{
-    private static ?PDO $pdo = null;
-
-    public static function getConnexion(): PDO
-    {
+    public static function getConnexion() {
         if (self::$pdo === null) {
-            $host = '127.0.0.1';
-            $database = 'repitsante_medical';
+            $host = 'localhost';
+            $dbname = 'sports_club_db';
             $username = 'root';
             $password = '';
 
-            $dsn = "mysql:host={$host};dbname={$database};charset=utf8mb4";
-            self::$pdo = new PDO($dsn, $username, $password, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]);
+            try {
+                self::$pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
+                self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                self::$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+            } catch (PDOException $e) {
+                // Gestion propre de l'erreur de connexion
+                die("Erreur de connexion à la base de données : " . $e->getMessage());
+            }
         }
-
         return self::$pdo;
     }
 }
+?>
