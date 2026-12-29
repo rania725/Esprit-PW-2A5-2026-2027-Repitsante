@@ -5,7 +5,9 @@ final class MessagingModel
 {
     public function listConversations(int $userId, string $query): array
     {
-        $sql = 'SELECT conversations.id, peer.id AS peer_id, peer.username AS peer_name, peer.role AS peer_role,
+        $sql = 'SELECT conversations.id, peer.id AS peer_id,
+                    COALESCE(NULLIF(TRIM(CONCAT(COALESCE(peer.first_name, \'\'), \' \', COALESCE(peer.last_name, \'\'))), \'\'), peer.username) AS peer_name,
+                    peer.role AS peer_role,
                     latest.body AS last_message, latest.created_at AS last_message_at,
                     (SELECT COUNT(*) FROM messages unread
                      WHERE unread.conversation_id = conversations.id
@@ -37,7 +39,9 @@ final class MessagingModel
     {
         $database = Database::getConnection();
         $statement = $database->prepare(
-            'SELECT conversations.id, peer.id AS peer_id, peer.username AS peer_name, peer.role AS peer_role
+            'SELECT conversations.id, peer.id AS peer_id,
+                    COALESCE(NULLIF(TRIM(CONCAT(COALESCE(peer.first_name, \'\'), \' \', COALESCE(peer.last_name, \'\'))), \'\'), peer.username) AS peer_name,
+                    peer.role AS peer_role
              FROM conversations
              INNER JOIN conversation_participants mine
                  ON mine.conversation_id = conversations.id AND mine.user_id = ?

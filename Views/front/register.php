@@ -1,5 +1,7 @@
-<section class="form-card">
-    <h1>Créer un compte</h1>
+<link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/auth-modern.css')) ?>">
+<section class="form-card" style="max-width:680px;margin:24px auto 48px;background:#fff;border:1px solid #f0dce5;border-radius:24px;padding:clamp(24px,3.5vw,40px);box-shadow:0 16px 40px rgba(8,38,83,.08);">
+    <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#fff0f7;color:#f32972;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;">Répit Santé · Nouveau compte</span>
+    <h1>Créer un compte ✨</h1>
     <form class="form-grid" method="post" action="<?= e(url('register')) ?>" data-validate>
         <?php require __DIR__ . '/../layouts/csrf.php'; ?>
         <?php require __DIR__ . '/../layouts/user-fields.php'; ?>

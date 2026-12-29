@@ -3,14 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Demande de don | Santé et bien-être inclusif</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <title>Demande de don de sang | Répit Santé</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="Views/assets/css/global-header.css">
   <script src="assets/js/common.js" defer></script>
   <script src="assets/js/front-demande-don.js" defer></script>
-    <link rel="stylesheet" href="Views/assets/css/global-header.css">
 </head>
-<body class="espace-front has-rs-bar" data-api="api.php" >
+<body class="espace-front has-rs-bar" data-api="api.php">
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="index.php?action=home">
         <img src="Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -22,58 +21,57 @@
         <a href="Modules/ActivitiesComplaints/views/FrontOffice/index.php">Activités</a>
         <a href="Modules/ActivitiesComplaints/views/FrontOffice/messages.php">Réclamations</a>
         <a href="Modules/SponsorsEvents/index.php?page=public_events">Événements</a>
-        <a href="Modules/SponsorsEvents/index.php?page=public_sponsors">Sponsors</a>
         <a href="index.html">Articles</a>
         <a href="dons.html">Dons</a>
         <a class="rs-cta" href="index.php?action=login">Mon espace</a>
     </nav>
 </div>
-<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<main id="contenu" class="conteneur" data-lisible style="max-width:860px;margin:28px auto 60px;padding:0 16px;">
+  <p id="message" class="message" role="status" hidden></p>
 
-<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"><span class="sr-only">Répit Santé</span></a><button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="index.html#articles">Articles</a><a href="dons.html">Dons de sang</a><a href="admin/index.html">Espace administration</a></nav></div><div class="access-tools"><button type="button" id="police-moins" aria-label="Réduire la taille du texte">A−</button><button type="button" id="police-plus" aria-label="Agrandir la taille du texte">A+</button><button type="button" id="contraste" aria-pressed="false">Contraste élevé</button><button type="button" id="lecture" aria-pressed="false">Écouter la page</button></div></header>
+  <section style="background:linear-gradient(120deg,#082653 0%,#c5215c 100%);color:#fff;border-radius:22px;padding:26px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;box-shadow:0 12px 28px rgba(8,38,83,.14);">
+    <div>
+      <span style="display:inline-block;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;">🩸 Solidarité Répit Santé</span>
+      <h1 style="margin:10px 0 6px;color:#fff;font-size:clamp(1.45rem,2.4vw,1.95rem);">Demande de don de sang</h1>
+      <p style="margin:0;opacity:.92;max-width:520px;">Indiquez le groupe sanguin recherché et le nombre de poches. Votre demande est publiée après validation par l’équipe médicale.</p>
+    </div>
+    <div style="font-size:3rem;background:rgba(255,255,255,.14);width:76px;height:76px;border-radius:22px;display:grid;place-items:center;" aria-hidden="true">❤️</div>
+  </section>
 
-<main id="contenu" class="conteneur" data-lisible>
-<p id="message" class="message" role="status" hidden></p>
-
-<h1>Demande de don de sang</h1>
-<p>Indiquez le type de sang recherché et le nombre de poches. Votre demande est publiée après validation par l’équipe.</p>
-<form id="form-don" novalidate enctype="multipart/form-data">
-  <div class="champ">
-    <label for="nom">Nom</label>
-    <input id="nom" name="nom" type="text" data-min="2" data-max="80"
-           data-nom="Le nom" aria-describedby="err-nom" autocomplete="name" required>
-    <span class="erreur" id="err-nom" role="alert"></span>
-  </div>
-  <div class="champ">
-    <label for="type_sang">Type de sang</label>
-    <select id="type_sang" name="type_sang" data-nom="Le type de sang" aria-describedby="err-type_sang" required>
-      <option value="">Choisir un type de sang</option>
-    </select>
-    <span class="erreur" id="err-type_sang" role="alert"></span>
-  </div>
-  <div class="champ">
-    <label for="quantite">Quantité (nombre de poches)</label>
-    <input id="quantite" name="quantite" type="number" min="1" max="10" step="1" inputmode="numeric"
-           aria-describedby="aide-quantite err-quantite" required>
-    <span class="aide" id="aide-quantite">Entre 1 et 10 poches.</span>
-    <span class="erreur" id="err-quantite" role="alert"></span>
-  </div>
-  <div class="champ">
-    <label for="image">Image (facultative)</label>
-    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"
-           aria-describedby="aide-image err-image">
-    <span class="aide" id="aide-image">JPG, PNG ou WebP, 2 Mo maximum.</span>
-    <span class="erreur" id="err-image" role="alert"></span>
-    <img id="apercu" class="apercu" alt="Aperçu de l’image choisie" hidden>
-  </div>
-  <div class="actions">
-    <button class="bouton">Envoyer la demande</button>
-    <a class="bouton bouton-sec" href="dons.html">Annuler</a>
-  </div>
-</form>
-
+  <form id="form-don" novalidate enctype="multipart/form-data" style="background:#fff;border:1px solid #f0dce5;border-radius:22px;padding:clamp(20px,3vw,32px);box-shadow:0 10px 26px rgba(8,38,83,.06);">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;">
+      <div class="champ">
+        <label for="nom">👤 Nom complet</label>
+        <input id="nom" name="nom" type="text" data-min="2" data-max="80" data-nom="Le nom" aria-describedby="err-nom" autocomplete="name" placeholder="Ex. Youssef Trabelsi" required>
+        <span class="erreur" id="err-nom" role="alert"></span>
+      </div>
+      <div class="champ">
+        <label for="type_sang">🩸 Groupe sanguin recherché</label>
+        <select id="type_sang" name="type_sang" data-nom="Le type de sang" aria-describedby="err-type_sang" required>
+          <option value="">Choisir un type de sang</option>
+        </select>
+        <span class="erreur" id="err-type_sang" role="alert"></span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;">
+      <div class="champ">
+        <label for="quantite">🏥 Quantité (nombre de poches)</label>
+        <input id="quantite" name="quantite" type="number" min="1" max="10" step="1" inputmode="numeric" aria-describedby="aide-quantite err-quantite" placeholder="1 à 10" required>
+        <span class="aide" id="aide-quantite">Entre 1 et 10 poches.</span>
+        <span class="erreur" id="err-quantite" role="alert"></span>
+      </div>
+      <div class="champ">
+        <label for="image">📎 Image / justificatif (facultatif)</label>
+        <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="aide-image err-image">
+        <span class="aide" id="aide-image">JPG, PNG ou WebP, 2 Mo maximum.</span>
+        <span class="erreur" id="err-image" role="alert"></span>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;">
+      <button type="submit" style="background:linear-gradient(120deg,#f32972,#c5215c);color:#fff;border:0;border-radius:12px;padding:12px 24px;font-weight:700;cursor:pointer;">📋 Envoyer la demande</button>
+      <a class="bouton bouton-sec" href="dons.html">← Voir les demandes validées</a>
+    </div>
+  </form>
 </main>
-<footer class="site-footer"><div class="footer-inner"><a href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"></a><p>Un parcours médical coordonné, moins de déplacements.</p><p>Les informations de ce site ne remplacent pas l’avis d’un professionnel de santé.</p></div></footer>
-<!-- ancien pied masqué -->
 </body>
 </html>

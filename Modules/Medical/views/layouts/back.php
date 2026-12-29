@@ -66,27 +66,33 @@
         <?php require $viewFile; ?>
     </main>
 </div>
-<button type="button" id="chat-btn" aria-label="Ouvrir l’assistant" style="position:fixed;right:22px;bottom:22px;width:54px;height:54px;border-radius:50%;border:0;background:#f32972;color:#fff;font-size:24px;box-shadow:0 10px 24px rgba(243,41,114,.35);cursor:pointer;z-index:99;">💬</button>
-<div id="chat-box" data-csrf="<?= e(csrfToken()) ?>" data-url="<?= e(url('chatbot')) ?>" role="dialog" aria-label="Assistant Répit Santé" hidden style="position:fixed;right:22px;bottom:86px;width:320px;max-width:90vw;background:#fff;border:1px solid #f0dce5;border-radius:16px;box-shadow:0 16px 38px rgba(8,38,83,.18);z-index:99;overflow:hidden;">
-    <div style="background:#082653;color:#fff;padding:12px 16px;font-weight:700;">Assistant Répit Santé</div>
-    <div id="chat-log" style="max-height:220px;overflow-y:auto;padding:12px;"></div>
-    <form id="chat-form" style="display:flex;gap:8px;padding:10px;border-top:1px solid #f2e1ea;" autocomplete="off">
-        <input type="text" id="chat-input" maxlength="200" placeholder="Votre question…" style="flex:1;padding:8px 10px;border:1px solid #d5c9d4;border-radius:8px;">
-        <button type="submit" style="background:#f32972;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;">Envoyer</button>
+<button type="button" id="chat-btn" aria-label="Ouvrir l’assistant Répit Santé" title="Assistant Répit Santé">💬</button>
+<div id="chat-box" data-csrf="<?= e(csrfToken()) ?>" data-url="<?= e(url('chatbot')) ?>" role="dialog" aria-label="Assistant Répit Santé">
+    <div class="chat-head">
+        <div class="chat-head-title">
+            <span class="chat-head-avatar" aria-hidden="true">🤖</span>
+            <div>
+                Assistant Répit Santé
+                <span class="chat-head-sub">Aide instantanée · RDV, dons, fiches</span>
+            </div>
+        </div>
+        <div class="chat-head-actions">
+            <button type="button" id="chat-clear" title="Nouvelle conversation" aria-label="Nouvelle conversation">🗑</button>
+            <button type="button" id="chat-close" title="Fermer" aria-label="Fermer">✕</button>
+        </div>
+    </div>
+    <div class="chat-log" id="chat-log"></div>
+    <div class="chat-sug" id="chat-sug">
+        <button type="button">Créneaux libres</button>
+        <button type="button">Médecins</button>
+        <button type="button">Dons de sang</button>
+        <button type="button">Articles</button>
+    </div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+        <input type="text" id="chat-input" maxlength="200" placeholder="Posez votre question…">
+        <button type="submit">Envoyer</button>
     </form>
 </div>
-<script src="<?= e(assetUrl('Modules/Appointments/repitsante/assets/js/chatbot.js')) ?>" defer></script>
-<script>
-document.getElementById('chat-btn')?.addEventListener('click', () => {
-    const box = document.getElementById('chat-box');
-    if (box) box.hidden = !box.hidden;
-});
-document.querySelectorAll('[data-open-chatbot]').forEach(el => {
-    el.addEventListener('click', (e) => {
-        e.preventDefault();
-        document.getElementById('chat-btn')?.click();
-    });
-});
-</script>
+<script src="<?= e(assetUrl('Modules/Appointments/repitsante/assets/js/chatbot.js') . '?v=' . filemtime(dirname(__DIR__, 4) . '/Modules/Appointments/repitsante/assets/js/chatbot.js')) ?>" defer></script>
 </body>
 </html>
