@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Connexion PDO unique de l'application Répit Santé (base repit_sante_final).
+ * Expose getConnection(), get() et connect() pour compatibilité MVC entre tous les modules.
+ */
 final class Database
 {
     private static ?PDO $connection = null;
@@ -8,14 +12,19 @@ final class Database
     public static function getConnection(): PDO
     {
         if (self::$connection === null) {
-            $host = getenv('REPIT_DB_HOST') ?: '127.0.0.1';
-            $port = getenv('REPIT_DB_PORT') ?: '3306';
-            $name = getenv('REPIT_DB_NAME') ?: 'repit_sante';
-            $user = getenv('REPIT_DB_USER') ?: 'root';
+            self::loadEnvFile();
+
+            $host = getenv('REPIT_DB_HOST') ?: getenv('DB_HOST') ?: '127.0.0.1';
+            $port = getenv('REPIT_DB_PORT') ?: getenv('DB_PORT') ?: '3306';
+            $name = getenv('REPIT_DB_NAME') ?: getenv('DB_NAME') ?: 'repit_sante_final';
+            $user = getenv('REPIT_DB_USER') ?: getenv('DB_USER') ?: 'root';
             $password = getenv('REPIT_DB_PASSWORD');
+            if ($password === false) {
+                $password = getenv('DB_PASSWORD');
+            }
 
             self::$connection = new PDO(
-                "mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4",
+                "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4",
                 $user,
                 $password === false ? '' : $password,
                 [
@@ -27,5 +36,25 @@ final class Database
         }
 
         return self::$connection;
+    }
+
+    /** Alias pour les modules Articles / Commentaires / Demande de don. */
+    public static function get(): PDO
+    {
+        return self::getConnection();
+    }
+
+    /** Alias pour le module Sponsor & Événement. */
+    public static function connect(): PDO
+    {
+        return self::getConnection();
+    }
+
+    private static function loadEnvFile(): void
+    {
+        $private = __DIR__ . '/private.php';
+        if (is_file($private)) {
+            require_once $private;
+        }
     }
 }

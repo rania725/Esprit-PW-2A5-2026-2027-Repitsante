@@ -8,8 +8,11 @@
   const ACTIONS = { valide: 'Valider', rejete: 'Rejeter', en_attente: 'Remettre en attente' };
 
   function afficherFiltres() {
+    const isEmbedded = location.pathname.endsWith('/index.php');
+    const baseHref = isEmbedded ? 'index.php?action=admin-commentaires-view' : 'commentaires.html';
+    const sep = isEmbedded ? '&' : '?';
     filtres.innerHTML = FILTRES.map(([val, lib]) =>
-      `<a href="commentaires.html${val ? '?statut=' + val : ''}" data-filtre="${val}" ${val === statut ? 'aria-current="page"' : ''}>${lib}</a>`).join('');
+      `<a href="${baseHref}${val ? sep + 'statut=' + val : ''}" data-filtre="${val}" ${val === statut ? 'aria-current="page"' : ''}>${lib}</a>`).join('');
   }
 
   async function charger() {

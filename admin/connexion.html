@@ -8,8 +8,25 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/common.js" defer></script>
   <script src="../assets/js/admin-connexion.js" defer></script>
+    <link rel="stylesheet" href="../Views/assets/css/global-header.css">
 </head>
-<body class="espace-back page-connexion" data-api="../api.php">
+<body class="espace-back page-connexion has-rs-bar" data-api="../api.php" >
+<div class="rs-universal-bar">
+    <a class="rs-universal-brand" href="../index.php?action=admin">
+        <img src="../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
+        <span>Répit <strong>Santé</strong></span>
+    </a>
+    <nav class="rs-universal-links" aria-label="Administration Répit Santé">
+        <a href="../index.php?action=admin">Tableau de bord</a>
+        <a href="../admin/index.html">Articles</a>
+        <a href="../admin/commentaires.html">Commentaires</a>
+        <a href="../admin/dons.html">Dons</a>
+        <a href="../admin/comptes.html">Comptes &amp; Notifs</a>
+        <a href="../Modules/SponsorsEvents/index.php?page=admin_dashboard">Événements &amp; Sponsors</a>
+        <a href="../Modules/ActivitiesComplaints/views/BackOffice/reclamations.php">Réclamations</a>
+        <a class="rs-cta" href="../index.php?action=home">Voir le site</a>
+    </nav>
+</div>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
 <aside class="admin-sidebar"><a class="admin-brand" href="index.html"><img src="../assets/images-logo-repit-sante.jpg" alt="Répit Santé"></a><p class="sidebar-caption">ESPACE ADMINISTRATION</p><nav aria-label="Navigation administration"><a href="index.html">▦ <span>Tableau de bord</span></a><a href="index.html">▤ <span>Articles</span></a><a href="dons.html">♡ <span>Dons de sang</span></a><a href="commentaires.html">☷ <span>Commentaires</span></a><a href="connexion.html">↪ <span>Connexion</span></a><a href="../index.html">⌂ <span>Voir le site</span></a></nav><div class="sidebar-bottom">Répit Santé<br><small>Un parcours médical coordonné</small></div></aside><header class="admin-topbar"><div><span class="eyebrow">RÉPIT SANTÉ</span><strong>Administration</strong></div><div class="admin-top-actions"><a href="../index.html">Voir le site ↗</a><button type="button" id="police-moins" aria-label="Réduire la taille du texte">A−</button><button type="button" id="police-plus" aria-label="Agrandir la taille du texte">A+</button><button type="button" id="contraste" aria-pressed="false">Contraste</button></div></header>

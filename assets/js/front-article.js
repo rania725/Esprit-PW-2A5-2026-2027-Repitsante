@@ -15,7 +15,7 @@
           ${c.statut === 'en_attente' ? '<span class="badge">En attente de validation</span>' : ''}</p>
         <p>${nl2br(c.contenu)}</p>
         ${mien ? `<div class="actions">
-          <a class="bouton bouton-sec" href="commentaire-edit.html?id=${c.id}">Modifier</a>
+          <a class="bouton bouton-sec" href="${location.pathname.endsWith('/index.php') ? 'index.php?action=commentaire-edit-view&id=' : 'commentaire-edit.html?id='}${c.id}">Modifier</a>
           <button type="button" class="bouton bouton-danger" data-supprimer="${c.id}">Supprimer</button>
         </div>` : ''}
       </div>`;

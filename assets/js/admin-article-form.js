@@ -24,6 +24,6 @@
     ['titre', 'categorie', 'contenu', 'statut'].forEach(n => { corps[n] = form.elements[n].value; });
     const r = await appel('admin_article_enregistrer', { methode: 'POST', corps });
     memoriserMessage(r.message);
-    location.href = 'index.html';
+    location.href = location.pathname.endsWith('/index.php') ? 'index.php?action=admin-articles-view' : 'index.html';
   });
 })();

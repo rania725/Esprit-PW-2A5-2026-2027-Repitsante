@@ -1,10 +1,10 @@
 Options -Indexes
 DirectoryIndex index.php
 
-<FilesMatch "^(?:\.ht|\.git)">
+<FilesMatch "^(?:\.ht|\.git|\.env|composer\.(?:json|lock)$)">
     Require all denied
 </FilesMatch>
 
-<Files ".env">
+<FilesMatch "\.(?:ini|sql|log|bak)$">
     Require all denied
-</Files>
+</FilesMatch>

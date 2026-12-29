@@ -30,6 +30,25 @@ final class AuthController
             if ($errors === []) {
                 $errors = $this->writeUser($values + ['role' => 'user'], $password);
                 if ($errors === []) {
+                    $st = Database::getConnection()->prepare(
+                        'SELECT id, username, first_name, role, is_blocked FROM users WHERE email = ? LIMIT 1'
+                    );
+                    $st->execute([$values['email']]);
+                    $created = $st->fetch();
+                    if (is_array($created) && (int) $created['is_blocked'] === 0) {
+                        session_regenerate_id(true);
+                        $_SESSION = [
+                            'user_id' => (int) $created['id'],
+                            'role' => (string) $created['role'],
+                            'last_activity' => time(),
+                        ];
+                        $displayName = trim((string) ($created['first_name'] ?? ''));
+                        if ($displayName === '') {
+                            $displayName = (string) $created['username'];
+                        }
+                        flash("Bienvenue chez Répit Santé, {$displayName} ! Votre compte a été créé avec succès.");
+                        redirect('dashboard');
+                    }
                     flash('Ton compte a été créé. Tu peux te connecter.');
                     redirect('login');
                 }
@@ -76,7 +95,12 @@ final class AuthController
                             'role' => $row['role'],
                             'last_activity' => time(),
                         ];
-                        redirect($row['role'] === 'admin' ? 'admin' : 'dashboard');
+                        redirect(match ($row['role']) {
+                            'admin' => 'admin',
+                            'medecin' => 'medical',
+                            'responsable_service' => 'service-space',
+                            default => 'dashboard',
+                        });
                     }
                 } else {
                     $errors['password'] = 'Adresse e-mail ou mot de passe incorrect.';
@@ -176,19 +200,19 @@ final class AuthController
             $statement->execute([$account->getId()]);
             $passwordHash = $statement->fetchColumn();
             if ($current === '') {
-                $errors['current_password'] = 'Le mot de passe actuel est obligatoire.';
+                $errors['current_password'] = 'Veuillez saisir votre mot de passe actuel.';
             } elseif (!is_string($passwordHash) || !password_verify($current, $passwordHash)) {
                 $errors['current_password'] = 'Le mot de passe actuel est incorrect.';
             }
             if (!$this->validPassword($password, 8)) {
                 $errors['password'] = $password === ''
-                    ? 'Le nouveau mot de passe est obligatoire.'
-                    : 'Choisis un mot de passe d’au moins 8 caractères et de 72 octets maximum.';
+                    ? 'Veuillez saisir votre nouveau mot de passe.'
+                    : 'Le nouveau mot de passe ne respecte pas les règles de sécurité (8 caractères minimum, 72 octets maximum).';
             }
             if ($confirmation === '') {
-                $errors['password_confirm'] = 'La confirmation du mot de passe est obligatoire.';
+                $errors['password_confirm'] = 'Veuillez confirmer votre nouveau mot de passe.';
             } elseif ($password !== $confirmation) {
-                $errors['password_confirm'] = 'Les deux mots de passe doivent être identiques.';
+                $errors['password_confirm'] = 'Les mots de passe ne correspondent pas.';
             }
             if ($errors === []) {
                 $statement = Database::getConnection()->prepare('UPDATE users SET password = ? WHERE id = ?');
@@ -280,9 +304,32 @@ final class AuthController
         return $user;
     }
 
-    public function requireAuth(): UserModel
+    public static function isAuthenticated(): bool
     {
-        $user = $this->currentUser();
+        return filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false;
+    }
+
+    public static function userId(): int
+    {
+        $id = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return $id === false ? 0 : (int) $id;
+    }
+
+    public static function csrfToken(): string
+    {
+        return csrfToken();
+    }
+
+    public static function checkCsrf(?string $token): bool
+    {
+        $expected = $_SESSION['csrf_token'] ?? null;
+        return is_string($token) && is_string($expected) && hash_equals($expected, $token);
+    }
+
+    public static function requireAuth(): UserModel
+    {
+        $controller = new self();
+        $user = $controller->currentUser();
         if ($user === null) {
             if (!isset($_SESSION['flash'])) {
                 flash('Connecte-toi pour accéder à cette page.');
@@ -292,20 +339,31 @@ final class AuthController
         return $user;
     }
 
-    public function requireRole(string $role): UserModel
+    public static function requireRole(string $role): UserModel
     {
-        $user = $this->requireAuth();
+        $user = self::requireAuth();
         if ($_SESSION['role'] !== $role) {
-            errorPage(403, 'Cette page est réservée aux administrateurs.');
+            errorPage(403, 'Cette page n’est pas accessible avec ce rôle.');
         }
         return $user;
+    }
+
+    public function listPatients(): array
+    {
+        return Database::getConnection()
+            ->query("SELECT id, username, email FROM users WHERE role = 'user' ORDER BY username")
+            ->fetchAll();
     }
 
     private function redirectIfSignedIn(): void
     {
         $account = $this->currentUser();
         if ($account !== null) {
-            redirect($account->getRole() === 'admin' ? 'admin' : 'dashboard');
+            redirect(match ($account->getRole()) {
+                'admin' => 'admin',
+                'medecin' => 'medical',
+                default => 'dashboard',
+            });
         }
     }
 
@@ -334,7 +392,7 @@ final class AuthController
         $sql = 'SELECT ' . self::USER_FIELDS . ' FROM users';
         $parameters = [];
         $roleFilter = requestText($_GET, 'role');
-        if (!in_array($roleFilter, ['', 'user', 'admin'], true)) {
+        if (!in_array($roleFilter, ['', 'user', 'admin', 'medecin', 'responsable_service'], true)) {
             $roleFilter = '';
         }
         $statusFilter = requestText($_GET, 'status');
@@ -575,7 +633,7 @@ final class AuthController
         }
         if ($admin) {
             $values['role'] = requestText($_POST, 'role');
-            if (!in_array($values['role'], ['user', 'admin'], true)) {
+            if (!in_array($values['role'], ['user', 'admin', 'medecin', 'responsable_service'], true)) {
                 $errors['role'] = 'Sélectionne un rôle valide.';
             }
         }

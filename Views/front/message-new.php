@@ -11,9 +11,17 @@
             <label for="recipient_id">Destinataire</label>
             <select id="recipient_id" name="recipient_id" required<?= isset($errors['recipient_id']) ? ' aria-invalid="true" aria-describedby="recipient-error"' : '' ?>>
                 <option value="">Choisir un destinataire</option>
-                <?php foreach ($recipients as $recipient): ?>
+                <?php foreach ($recipients as $recipient):
+                    $recRole = match ((string) ($recipient['role'] ?? 'user')) {
+                        'admin' => 'Administrateur',
+                        'medecin' => 'Médecin',
+                        'responsable_service' => 'Responsable de service',
+                        default => 'Utilisateur',
+                    };
+                    $recLabel = (string) ($recipient['display_name'] ?? $recipient['username']) . ' — ' . $recRole;
+                ?>
                     <option value="<?= e((string) $recipient['id']) ?>"<?= $values['recipient_id'] === (string) $recipient['id'] ? ' selected' : '' ?>>
-                        <?= e($recipient['username']) ?>
+                        <?= e($recLabel) ?>
                     </option>
                 <?php endforeach; ?>
             </select>

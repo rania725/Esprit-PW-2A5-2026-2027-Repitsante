@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comptes & Notifications e-mail · Répit Santé</title>
+    <link rel="stylesheet" href="../Modules/Medical/views/assets/css/app.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../Views/assets/css/global-header.css">
+</head>
+<body class="back-layout has-rs-bar" style="padding:32px;background:#fff1f7;color:#082653;" >
+<div class="rs-universal-bar">
+    <a class="rs-universal-brand" href="../index.php?action=admin">
+        <img src="../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
+        <span>Répit <strong>Santé</strong></span>
+    </a>
+    <nav class="rs-universal-links" aria-label="Administration Répit Santé">
+        <a href="../index.php?action=admin">Tableau de bord</a>
+        <a href="../admin/index.html">Articles</a>
+        <a href="../admin/commentaires.html">Commentaires</a>
+        <a href="../admin/dons.html">Dons</a>
+        <a href="../admin/comptes.html">Comptes &amp; Notifs</a>
+        <a href="../Modules/SponsorsEvents/index.php?page=admin_dashboard">Événements &amp; Sponsors</a>
+        <a href="../Modules/ActivitiesComplaints/views/BackOffice/reclamations.php">Réclamations</a>
+        <a class="rs-cta" href="../index.php?action=home">Voir le site</a>
+    </nav>
+</div>
+    <main style="max-width:1180px;margin:0 auto;">
+        <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+            <div>
+                <span class="eyebrow">ADMINISTRATION · RÉPIT SANTÉ</span>
+                <h1 style="margin:0;">Comptes utilisateurs &amp; Journal des notifications</h1>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="button button-secondary" href="dons.html">Dons de sang</a>
+                <a class="button button-outline" href="../index.php?action=admin">Back Office principal</a>
+            </div>
+        </header>
+        <div id="status-msg" style="margin-bottom:16px;"></div>
+        <section class="card" style="padding:20px;margin-bottom:24px;">
+            <h2>Comptes enregistrés (table unifiée <code>users</code>)</h2>
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;">
+                    <thead>
+                        <tr style="border-bottom:2px solid #f5c9dd;text-align:left;">
+                            <th style="padding:10px;">Utilisateur</th>
+                            <th style="padding:10px;">E-mail</th>
+                            <th style="padding:10px;">Rôle</th>
+                            <th style="padding:10px;">Statut</th>
+                            <th style="padding:10px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody"><tr><td colspan="5" style="padding:12px;">Chargement…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="card" style="padding:20px;">
+            <h2>Historique des notifications e-mail</h2>
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;">
+                    <thead>
+                        <tr style="border-bottom:2px solid #f5c9dd;text-align:left;">
+                            <th style="padding:10px;">Date</th>
+                            <th style="padding:10px;">Destinataire</th>
+                            <th style="padding:10px;">Objet</th>
+                            <th style="padding:10px;">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notif-tbody"><tr><td colspan="4" style="padding:12px;">Chargement…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script>
+        (async () => {
+            const msg = document.getElementById('status-msg');
+            const usersBody = document.getElementById('users-tbody');
+            const notifBody = document.getElementById('notif-tbody');
+            const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const load = async () => {
+                const res = await fetch('../api.php?action=admin_don_users', { credentials: 'same-origin' });
+                const data = await res.json();
+                if (!res.ok) {
+                    msg.innerHTML = `<div class="notice notice-error">${esc(data.message || 'Connexion administrateur requise.')} <a href="../index.php?action=login">Se connecter</a></div>`;
+                    usersBody.innerHTML = '';
+                    notifBody.innerHTML = '';
+                    return;
+                }
+                usersBody.innerHTML = (data.users || []).map(u => `
+                    <tr style="border-bottom:1px solid #f7e1eb;">
+                        <td style="padding:10px;">${esc(u.username)}</td>
+                        <td style="padding:10px;">${esc(u.email)}</td>
+                        <td style="padding:10px;"><strong>${esc(u.role)}</strong></td>
+                        <td style="padding:10px;">${Number(u.is_blocked) ? 'Bloqué' : 'Actif'}</td>
+                        <td style="padding:10px;">
+                            <button type="button" class="button button-small ${Number(u.is_blocked) ? 'button-secondary' : 'button-outline'}" data-toggle="${u.id}" data-active="${Number(u.is_blocked) ? '1' : '0'}">
+                                ${Number(u.is_blocked) ? 'Activer' : 'Désactiver'}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                usersBody.querySelectorAll('[data-toggle]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const tok = (await (await fetch('../api.php?action=csrf', { credentials: 'same-origin' })).json()).token;
+                        await fetch('../api.php?action=admin_don_active', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': tok },
+                            body: JSON.stringify({ id: Number(btn.dataset.toggle), active: btn.dataset.active === '1' })
+                        });
+                        load();
+                    });
+                });
+                const notifs = data.notifications || [];
+                notifBody.innerHTML = notifs.length
+                    ? notifs.map(n => `<tr style="border-bottom:1px solid #f7e1eb;"><td style="padding:10px;">${esc(n.created_at)}</td><td style="padding:10px;">${esc(n.recipient)}</td><td style="padding:10px;">${esc(n.subject)}</td><td style="padding:10px;">${esc(n.status)}</td></tr>`).join('')
+                    : '<tr><td colspan="4" style="padding:12px;">Aucune notification enregistrée.</td></tr>';
+            };
+            load();
+        })();
+    </script>
+</body>
+</html>

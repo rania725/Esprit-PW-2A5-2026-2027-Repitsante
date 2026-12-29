@@ -24,6 +24,8 @@
             <option value="">Tous les rôles</option>
             <option value="user"<?= $roleFilter === 'user' ? ' selected' : '' ?>>Utilisateur</option>
             <option value="admin"<?= $roleFilter === 'admin' ? ' selected' : '' ?>>Administrateur</option>
+            <option value="medecin"<?= $roleFilter === 'medecin' ? ' selected' : '' ?>>Médecin</option>
+            <option value="responsable_service"<?= $roleFilter === 'responsable_service' ? ' selected' : '' ?>>Responsable de service</option>
         </select>
         <label for="status-filter">Statut</label>
         <select id="status-filter" name="status"<?= $blockedOnly ? ' disabled' : '' ?>>
@@ -43,13 +45,24 @@
             </thead>
             <tbody>
                 <?php foreach ($users as $member): ?>
-                    <?php $isAdmin = $member->getRole() === 'admin'; ?>
+                    <?php
+                    $roleLabel = match ($member->getRole()) {
+                        'admin' => 'Administrateur',
+                        'medecin' => 'Médecin',
+                        default => 'Utilisateur',
+                    };
+                    $roleColor = match ($member->getRole()) {
+                        'admin' => 'pink',
+                        'medecin' => 'amber',
+                        default => 'teal',
+                    };
+                    ?>
                     <tr>
                         <th scope="row">
                             <span class="patient-id"><span class="patient-icon"><?php $icon('user'); ?></span><?= e($member->getFullName()) ?></span>
                         </th>
                         <td><?= e($member->getEmail()) ?></td>
-                        <td><span class="pill <?= $isAdmin ? 'pink' : 'teal' ?>"><?= $isAdmin ? 'Administrateur' : 'Utilisateur' ?></span></td>
+                        <td><span class="pill <?= e($roleColor) ?>"><?= e($roleLabel) ?></span></td>
                         <td><span class="pill <?= $member->isBlocked() ? 'amber' : 'green' ?>"><?= $member->isBlocked() ? 'Bloqué' : 'Actif' ?></span></td>
                         <td><?= e(date('d/m/Y', strtotime($member->getCreatedAt()))) ?></td>
                         <td>

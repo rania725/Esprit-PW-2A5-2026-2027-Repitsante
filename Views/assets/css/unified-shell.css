@@ -1,0 +1,482 @@
+/* ============================================================================
+ * Répit Santé — Système de layout global CSS Grid & Design Unifié
+ * GARANTIT ZÉRO chevauchement entre la sidebar et le contenu principal à toutes
+ * les résolutions (1366x768, 1536x864, 1920x1080), zooms (100/125/150%) & mobile.
+ * Référence visuelle : Espace Médecin (#082653, #F32972, #00AEB6, #FFF2F8, #FFF).
+ * ============================================================================ */
+
+:root {
+    --rs-sidebar-w: 268px;
+    --rs-ink: #082653;
+    --rs-navy: #10254b;
+    --rs-muted: #64748b;
+    --rs-teal: #00aeb6;
+    --rs-teal-dark: #007d81;
+    --rs-mint: #e1fbfc;
+    --rs-pink: #f32972;
+    --rs-pink-dark: #c5215c;
+    --rs-pink-pale: #fff0f7;
+    --rs-line: #f0dce5;
+    --rs-bg: #fff2f8;
+    --rs-surface: #ffffff;
+    --rs-shadow: 0 10px 28px rgba(8, 38, 83, 0.06);
+    --rs-shadow-hover: 0 16px 34px rgba(243, 41, 114, 0.12);
+    --rs-radius: 18px;
+    --rs-radius-sm: 12px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* ============================================================================
+ * 1. GRILLE PRINCIPALE ANTI-CHEVAUCHEMENT (3 layouts couverts : admin, back, shell)
+ * ============================================================================ */
+body.admin-body:not(.rs-shell-active),
+body.back-layout .admin-shell,
+body.rs-shell-active {
+    display: grid !important;
+    grid-template-columns: var(--rs-sidebar-w) minmax(0, 1fr) !important;
+    align-items: start !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--rs-bg) !important;
+    color: var(--rs-ink) !important;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif !important;
+}
+
+/* Neutralise d'éventuelles doubles grilles si admin-body + back-layout sont combinés */
+body.admin-body.back-layout {
+    display: block !important;
+}
+
+/* Sidebar — colonne 1 fixe en sticky, JAMAIS superposée au contenu */
+body.admin-body > aside.sidebar,
+body.back-layout .admin-shell > aside.sidebar,
+body.rs-shell-active > aside.rs-shell-sidebar {
+    grid-column: 1 !important;
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    height: 100vh !important;
+    width: var(--rs-sidebar-w) !important;
+    min-width: var(--rs-sidebar-w) !important;
+    max-width: var(--rs-sidebar-w) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    background: var(--rs-surface) !important;
+    border-right: 1px solid var(--rs-line) !important;
+    box-shadow: 4px 0 24px rgba(8, 38, 83, 0.04) !important;
+    padding: 16px 14px 14px !important;
+    margin: 0 !important;
+    z-index: 40 !important;
+}
+
+/* Zone principale — colonne 2, démarre TOUJOURS après la sidebar */
+body.admin-body > main.admin-main,
+body.back-layout .admin-shell > main.admin-content,
+body.rs-shell-active > div.rs-shell-main {
+    grid-column: 2 !important;
+    position: relative !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    margin-left: 0 !important;
+    padding: 22px clamp(20px, 2.6vw, 40px) 96px !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+    z-index: 1 !important;
+}
+
+/* Neutralise les anciennes marges left:260px héritées de assets/css/style.css */
+body.admin-body .admin-main .admin-topbar,
+body.admin-body .admin-main main,
+body.admin-body .admin-main .conteneur,
+body.rs-shell-active .rs-shell-main main,
+body.rs-shell-active .rs-shell-main .conteneur,
+body.rs-shell-active .rs-shell-main .admin-content,
+body.rs-shell-active .rs-shell-main .service-shell,
+body.rs-shell-active .rs-shell-main .messages-shell,
+body.rs-shell-active .rs-shell-main .admin-main {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    background: transparent !important;
+}
+
+/* Header de contenu principal */
+body.admin-body > main.admin-main > header.admin-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+    margin: 0 0 22px 0 !important;
+    padding: 0 0 14px 0 !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid #f2dbe6 !important;
+}
+
+body.admin-body > main.admin-main > header.admin-header h1 {
+    margin: 2px 0 4px !important;
+    font-size: clamp(1.55rem, 2.4vw, 2.1rem) !important;
+    line-height: 1.18 !important;
+    color: var(--rs-ink) !important;
+    letter-spacing: -0.02em !important;
+}
+
+body.admin-body > main.admin-main > header.admin-header p {
+    margin: 0 !important;
+    color: var(--rs-muted) !important;
+    font-size: 0.96rem !important;
+}
+
+.rs-header-eyebrow {
+    color: var(--rs-pink) !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.4px !important;
+    text-transform: uppercase !important;
+    display: block !important;
+    margin-bottom: 2px !important;
+}
+
+/* Évite les doubles titres sur les pages HTML intégrées */
+.rs-embedded-html > h1:first-of-type {
+    display: none !important;
+}
+
+/* Logo sidebar */
+.sidebar-brand {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    justify-content: center !important;
+    padding: 2px 6px 10px !important;
+    margin: 0 0 6px !important;
+    border-bottom: 1px solid #f5e6ee !important;
+    background: transparent !important;
+}
+
+.sidebar-brand img {
+    max-width: 148px !important;
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+}
+
+/* Zone scrollable indépendante dans la sidebar */
+.sidebar-nav,
+.sidebar-navigation {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 4px 2px 10px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #9ab0c3 transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar,
+.sidebar-navigation::-webkit-scrollbar { width: 6px; }
+.sidebar-nav::-webkit-scrollbar-thumb,
+.sidebar-navigation::-webkit-scrollbar-thumb { background: #9ab0c3; border-radius: 10px; }
+
+/* Groupes accordéon */
+.doctor-group { margin: 2px 0; }
+.doctor-group summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    color: var(--rs-teal-dark);
+    font-size: 0.92rem;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+.doctor-group summary::-webkit-details-marker { display: none; }
+.doctor-group summary::before {
+    content: "▸";
+    font-size: 0.85rem;
+    color: var(--rs-teal-dark);
+    transition: transform 0.16s ease;
+    display: inline-block;
+    width: 12px;
+}
+.doctor-group[open] > summary::before { transform: rotate(90deg); }
+.doctor-group summary:hover { background: #f2fbfb; }
+.doctor-group summary:focus-visible { outline: 2px solid var(--rs-teal); outline-offset: 1px; }
+
+.doctor-group-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0 6px 8px;
+}
+.doctor-group-links a {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 7px 12px !important;
+    min-height: 36px !important;
+    border-radius: 11px !important;
+    color: var(--rs-navy) !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    border-left: 3px solid transparent !important;
+    background: transparent !important;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.doctor-group-links a svg { width: 18px; height: 18px; flex: 0 0 18px; stroke: currentColor; }
+.doctor-group-links a:hover { background: var(--rs-pink-pale) !important; color: var(--rs-pink-dark) !important; }
+.doctor-group-links a.active,
+.doctor-group-links a[aria-current="page"] {
+    background: var(--rs-pink-pale) !important;
+    color: var(--rs-pink-dark) !important;
+    font-weight: 700 !important;
+    border-left: 4px solid var(--rs-pink-dark) !important;
+}
+
+/* Pied sidebar (profil + déconnexion toujours accessibles) */
+.rs-sidebar-footer {
+    flex: 0 0 auto;
+    border-top: 1px solid #f2e1ea;
+    padding-top: 10px;
+    margin-top: 6px;
+    background: var(--rs-surface);
+}
+.rs-sidebar-user { display: flex; align-items: center; gap: 10px; padding: 0 4px 10px; }
+.rs-sidebar-user .rs-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #dcf8f5; color: var(--rs-teal-dark);
+    font-weight: 700; font-size: 16px;
+    display: grid; place-items: center; flex: 0 0 40px; object-fit: cover;
+}
+.rs-sidebar-user-meta { min-width: 0; display: grid; line-height: 1.25; }
+.rs-sidebar-user-meta strong { color: var(--rs-navy); font-size: 0.91rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-sidebar-user-meta span { color: var(--rs-muted); font-size: 0.79rem; }
+.rs-sidebar-logout {
+    width: 100%; min-height: 42px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--rs-pink); color: #fff; border: 0; border-radius: 11px;
+    font-size: 0.94rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 14px rgba(243, 41, 114, 0.22);
+    transition: background 0.16s ease, transform 0.15s ease;
+}
+.rs-sidebar-logout:hover { background: var(--rs-pink-dark); transform: translateY(-1px); }
+.rs-sidebar-home-link { display: block; text-align: center; margin-top: 7px; font-size: 0.82rem; font-weight: 600; color: var(--rs-muted); text-decoration: none; }
+.rs-sidebar-home-link:hover { color: var(--rs-teal-dark); }
+
+/* ============================================================================
+ * 2. KPI ADMIN, GRAPHIQUES ROSES & CARTES MODERNES
+ * ============================================================================ */
+.rs-admin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 0 0 22px; }
+.rs-kpi-card {
+    display: flex; align-items: center; gap: 15px;
+    background: #fff; border: 1px solid #f2dce6; border-radius: var(--rs-radius);
+    padding: 18px 20px; box-shadow: var(--rs-shadow);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.rs-kpi-card:hover { transform: translateY(-3px); border-color: #f09dbe; box-shadow: var(--rs-shadow-hover); }
+.rs-kpi-icon { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 14px; background: #dff8f6; color: var(--rs-teal-dark); display: grid; place-items: center; }
+.rs-kpi-icon svg { width: 25px; height: 25px; stroke: currentColor; }
+.rs-kpi-body { min-width: 0; }
+.rs-kpi-body strong { display: block; font-size: 1.9rem; line-height: 1.05; color: var(--rs-navy); font-weight: 800; }
+.rs-kpi-body span { display: block; font-size: 0.92rem; color: #324667; margin-top: 3px; }
+.rs-kpi-body a { display: inline-block; margin-top: 5px; font-size: 0.84rem; font-weight: 700; color: var(--rs-teal-dark); text-decoration: none; }
+.rs-kpi-body a:hover { color: var(--rs-pink); }
+
+.rs-charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin: 18px 0 22px; }
+.rs-chart-card { background: #fff; border: 1px solid #f2dce6; border-radius: 20px; padding: 22px 24px; box-shadow: var(--rs-shadow); }
+.rs-chart-card .eyebrow { display: block; color: var(--rs-pink); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 4px; }
+.rs-chart-card h2 { margin: 0 0 18px; font-size: 1.2rem; color: var(--rs-navy); }
+.rs-bars { display: flex; align-items: flex-end; justify-content: space-around; gap: 12px; height: 175px; padding-top: 22px; border-bottom: 1px solid #f2e1ea; }
+.rs-bar-col { flex: 1; max-width: 58px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 6px; }
+.rs-bar-val { font-size: 0.8rem; font-weight: 700; color: var(--rs-muted); }
+.rs-bar-pill { width: 28px; border-radius: 16px; min-height: 12px; background: linear-gradient(180deg, #ff5d98 0%, #f32972 100%); box-shadow: 0 6px 14px rgba(243, 41, 114, 0.22); }
+.rs-bar-lbl { font-size: 0.74rem; color: var(--rs-muted); white-space: nowrap; margin-top: 4px; }
+.rs-progress-list { display: grid; gap: 14px; }
+.rs-progress-row { display: grid; grid-template-columns: 125px minmax(0, 1fr) 36px; align-items: center; gap: 12px; font-size: 0.92rem; }
+.rs-progress-label { display: inline-block; padding: 4px 10px; border-radius: 10px; background: #dff8f6; color: var(--rs-teal-dark); font-weight: 700; font-size: 0.84rem; text-align: center; }
+.rs-progress-track { height: 10px; background: #f1edf2; border-radius: 99px; overflow: hidden; }
+.rs-progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f32972 0%, #ff6da0 100%); }
+.rs-service-strip { background: #fff; border: 1px solid #f2dce6; border-left: 4px solid var(--rs-pink); border-radius: 18px; padding: 18px 22px; margin: 18px 0; box-shadow: var(--rs-shadow); }
+.rs-service-strip .eyebrow { color: var(--rs-pink); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+.rs-service-strip p { margin: 4px 0; color: var(--rs-navy); font-size: 0.95rem; }
+
+/* ============================================================================
+ * 3. FORMULAIRES HTML INTÉGRÉS (Dons, Articles, Commentaires, Comptes)
+ * ============================================================================ */
+.rs-embedded-html { background: transparent !important; min-height: 0 !important; padding: 0 !important; width: 100% !important; }
+.rs-embedded-html form {
+    background: #fff !important;
+    border: 1px solid var(--rs-line) !important;
+    border-radius: 20px !important;
+    padding: clamp(20px, 2.6vw, 32px) !important;
+    max-width: 820px !important;
+    box-shadow: var(--rs-shadow) !important;
+    margin: 0 0 24px !important;
+}
+.rs-embedded-html .champ { margin: 0 0 18px !important; max-width: 100% !important; }
+.rs-embedded-html .champ label { display: block; font-weight: 700; color: var(--rs-ink); margin-bottom: 6px; font-size: 0.95rem; }
+.rs-embedded-html .champ input,
+.rs-embedded-html .champ select,
+.rs-embedded-html .champ textarea {
+    width: 100% !important; padding: 11px 14px !important;
+    border: 1.5px solid #e2cdd8 !important; border-radius: 12px !important;
+    background: #fff !important; color: var(--rs-ink) !important; font-size: 0.96rem !important;
+}
+.rs-embedded-html .champ input:focus,
+.rs-embedded-html .champ select:focus,
+.rs-embedded-html .champ textarea:focus {
+    outline: none !important; border-color: var(--rs-teal) !important; box-shadow: 0 0 0 3px rgba(0, 174, 182, 0.15) !important;
+}
+.rs-embedded-html .filtres { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
+.rs-embedded-html .filtres a {
+    display: inline-flex; align-items: center; padding: 8px 18px; border-radius: 999px;
+    background: #fff !important; color: var(--rs-ink) !important; border: 1px solid #e2c5d4 !important;
+    font-weight: 700; font-size: 0.92rem; text-decoration: none;
+}
+.rs-embedded-html .filtres a[aria-current="page"],
+.rs-embedded-html .filtres a.active { background: var(--rs-pink) !important; border-color: var(--rs-pink) !important; color: #fff !important; }
+.rs-embedded-html .don,
+.rs-embedded-html .commentaire,
+.rs-embedded-html .article-card,
+.rs-embedded-html .stat-card {
+    background: #fff !important; border: 1px solid var(--rs-line) !important; border-radius: 16px !important;
+    padding: 18px 20px !important; margin-bottom: 14px !important; box-shadow: 0 6px 18px rgba(16, 37, 75, 0.05) !important;
+}
+.rs-embedded-html .actions button,
+.rs-embedded-html .don button { opacity: 1 !important; visibility: visible !important; font-weight: 700; }
+
+/* ============================================================================
+ * 4. CHATBOT FLOTTANT MODERNE (accessible sur toutes les pages connectées)
+ * ============================================================================ */
+#chat-btn {
+    position: fixed !important; right: 20px !important; bottom: 20px !important;
+    width: 56px !important; height: 56px !important; border-radius: 50% !important;
+    border: 0 !important; background: linear-gradient(135deg, #f32972 0%, #c5215c 100%) !important;
+    color: #fff !important; font-size: 24px !important; cursor: pointer !important;
+    box-shadow: 0 12px 28px rgba(243, 41, 114, 0.38) !important;
+    display: grid !important; place-items: center !important; z-index: 950 !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+@media (max-width: 720px) {
+    #chat-btn { width: 48px !important; height: 48px !important; font-size: 20px !important; right: 14px !important; bottom: 14px !important; }
+}
+#chat-btn:hover { transform: translateY(-2px) scale(1.04) !important; }
+
+#chat-box {
+    position: fixed !important; right: 22px !important; bottom: 88px !important;
+    width: 360px !important; max-width: calc(100vw - 32px) !important;
+    max-height: min(520px, calc(100vh - 115px)) !important;
+    background: #fff !important; border: 1px solid #f0dce5 !important;
+    border-radius: 20px !important; box-shadow: 0 22px 50px rgba(8, 38, 83, 0.22) !important;
+    display: none !important; flex-direction: column !important; overflow: hidden !important; z-index: 960 !important;
+}
+#chat-box.open { display: flex !important; }
+.chat-head {
+    background: linear-gradient(120deg, #082653 0%, #0d4078 100%) !important;
+    color: #fff !important; padding: 14px 16px !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+    font-weight: 700 !important;
+}
+.chat-head-title { display: flex; align-items: center; gap: 10px; font-size: 0.96rem; }
+.chat-head-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(0, 174, 182, 0.28); display: grid; place-items: center; font-size: 17px; }
+.chat-head-sub { display: block; font-size: 0.72rem; font-weight: 500; opacity: 0.8; }
+.chat-head-actions { display: flex; gap: 6px; }
+.chat-head-actions button {
+    background: rgba(255,255,255,0.16); color: #fff; border: 0; width: 28px; height: 28px;
+    border-radius: 8px; cursor: pointer; font-size: 14px; display: grid; place-items: center;
+}
+.chat-head-actions button:hover { background: rgba(255,255,255,0.28); }
+.chat-log { flex: 1 1 auto !important; min-height: 170px; max-height: 290px !important; overflow-y: auto !important; padding: 14px !important; display: flex; flex-direction: column; gap: 10px; background: #fff9fc; }
+.chat-m { padding: 10px 13px; border-radius: 14px; font-size: 0.88rem; line-height: 1.45; max-width: 88%; word-wrap: break-word; }
+.chat-m.bot { align-self: flex-start; background: #ffffff; color: var(--rs-ink); border: 1px solid #eedbe4; border-bottom-left-radius: 4px; }
+.chat-m.me { align-self: flex-end; background: var(--rs-pink); color: #fff; border-bottom-right-radius: 4px; }
+.chat-m a { display: inline-block; margin-top: 6px; margin-right: 8px; padding: 4px 10px; border-radius: 999px; background: #e1fbfc; color: #007d81; font-weight: 700; font-size: 0.8rem; text-decoration: none; }
+.chat-sug { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; padding: 8px 12px !important; background: #fff; border-top: 1px solid #f4e5ec; }
+.chat-sug button { background: #fff0f7; color: #c5215c; border: 1px solid #f3c4d7; border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.chat-sug button:hover { background: #f32972; color: #fff; }
+.chat-form { display: flex !important; gap: 8px !important; padding: 10px 12px !important; border-top: 1px solid #f2e1ea !important; background: #fff !important; }
+.chat-form input { flex: 1 !important; min-width: 0; padding: 9px 12px !important; border: 1.5px solid #e2cdd8 !important; border-radius: 10px !important; font-size: 0.9rem !important; }
+.chat-form button { background: var(--rs-pink) !important; color: #fff !important; border: 0 !important; border-radius: 10px !important; padding: 9px 14px !important; font-weight: 700 !important; cursor: pointer !important; }
+
+/* ============================================================================
+ * 5. RESPONSIVE TABLETTE & MOBILE (menu rétractable sans chevauchement)
+ * ============================================================================ */
+@media (max-width: 960px) {
+    body.admin-body:not(.rs-shell-active),
+    body.back-layout .admin-shell,
+    body.rs-shell-active {
+        display: block !important;
+    }
+    body.admin-body > aside.sidebar,
+    body.back-layout .admin-shell > aside.sidebar,
+    body.rs-shell-active > aside.rs-shell-sidebar {
+        position: static !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--rs-line) !important;
+    }
+    .sidebar-nav,
+    .sidebar-navigation { max-height: 280px !important; }
+    body.admin-body > main.admin-main,
+    body.back-layout .admin-shell > main.admin-content,
+    body.rs-shell-active > div.rs-shell-main {
+        padding: 18px 16px 84px !important;
+    }
+    .rs-progress-row { grid-template-columns: 110px minmax(0, 1fr) 32px; }
+}
+
+/* Masque les anciens headers dupliqués dans les modules embarqués */
+body.rs-shell-active > .rs-universal-bar,
+body.rs-shell-active > header.site-header,
+body.rs-shell-active > header.front-header,
+body.rs-shell-active > header.admin-topbar,
+body.rs-shell-active > header.messages-header,
+body.rs-shell-active > header.service-header,
+body.rs-shell-active > aside.admin-sidebar,
+body.rs-shell-active > .admin-footer,
+body.rs-shell-active .rs-shell-main > .rs-universal-bar,
+body.rs-shell-active .rs-shell-main > header.site-header,
+body.rs-shell-active .rs-shell-main > header.front-header,
+body.rs-shell-active .rs-shell-main > header.admin-topbar,
+body.rs-shell-active .rs-shell-main > header.messages-header,
+body.rs-shell-active .rs-shell-main > header.service-header,
+body.rs-shell-active .rs-shell-main .service-shell > header.service-header,
+body.rs-shell-active .rs-shell-main .messages-shell > header.messages-header {
+    display: none !important;
+}
+
+/* Boutons tableau & focus harmonisé */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--rs-teal) !important;
+    outline-offset: 2px !important;
+}
