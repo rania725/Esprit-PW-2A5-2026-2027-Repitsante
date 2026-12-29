@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 
 $utilisateur = rsUtilisateur();
 if (!$utilisateur) {
@@ -8,7 +9,7 @@ if (!$utilisateur) {
 }
 
 $role = (string)($utilisateur['role'] ?? '');
-if (!in_array($role, ['patient', 'responsable_service'], true)) {
+if (!in_array($role, ['patient', 'medecin', 'responsable_service', 'administrateur'], true)) {
     http_response_code(403);
     exit;
 }
@@ -19,10 +20,11 @@ try {
     http_response_code(503);
     exit;
 }
-if (!$courant || $courant['role'] !== $role || $courant['statut_compte'] !== 'actif' || empty($courant['email_verifie_le'])) {
+if (!$courant || $courant['statut_compte'] !== 'actif') {
     http_response_code(403);
     exit;
 }
+$isStaffStream = in_array($role, ['responsable_service', 'administrateur'], true);
 
 session_write_close();
 set_time_limit(0);
@@ -39,14 +41,14 @@ flush();
 
 $connexion = config::getConnexion();
 $patientId = (int)$courant['id'];
-$prefixe = $role === 'patient' ? 'p-' : 'r-';
+$prefixe = !$isStaffStream ? 'p-' : 'r-';
 $dernierEntete = (string)($_SERVER['HTTP_LAST_EVENT_ID'] ?? '');
 $curseur = null;
 if (preg_match('/^' . preg_quote($prefixe, '/') . '(\d+)$/', $dernierEntete, $match)) {
     $curseur = (int)$match[1];
 }
 if ($curseur === null) {
-    if ($role === 'patient') {
+    if (!$isStaffStream) {
         $requete = $connexion->prepare(
             "SELECT COALESCE(MAX(p.id), 0) FROM reponse p
              INNER JOIN reclamation r ON r.id = p.id_reclamation
@@ -63,7 +65,7 @@ $fin = microtime(true) + 25;
 $prochainCheckpoint = microtime(true) + 5;
 while (!connection_aborted() && microtime(true) < $fin) {
     try {
-        if ($role === 'patient') {
+        if (!$isStaffStream) {
             $requete = $connexion->prepare(
                 "SELECT p.id, p.id_reclamation, r.objet
                  FROM reponse p
@@ -89,7 +91,7 @@ while (!connection_aborted() && microtime(true) < $fin) {
     foreach ($evenements as $evenement) {
         $id = (int)$evenement['id'];
         $reclamationId = $role === 'patient' ? (int)$evenement['id_reclamation'] : $id;
-        $notification = $role === 'patient'
+        $notification = !$isStaffStream
             ? [
                 'title' => 'Nouvelle réponse de Répit Santé',
                 'message' => (string)$evenement['objet'],

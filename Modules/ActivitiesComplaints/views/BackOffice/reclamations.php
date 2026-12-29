@@ -38,6 +38,11 @@ foreach ($toutes as $item) {
     <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
 <body class="service-page has-rs-bar" >
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-reclamations');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=admin">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -56,12 +61,12 @@ foreach ($toutes as $item) {
 </div>
     <header class="service-header">
         <a class="service-brand" href="../FrontOffice/messages.php"><img src="../assets/img/repit-sante-logo.png" alt="Répit Santé"></a>
-        <div><span class="service-role"><?= e($utilisateur['role'] === 'administrateur' ? 'Administrateur' : 'Espace service') ?></span><a class="service-front-link" href="../FrontOffice/profile.php">Mon profil · <?= e($utilisateur['nom']) ?></a><a class="service-front-link" href="../FrontOffice/logout.php">Déconnexion</a></div>
+        <div><span class="service-role"><?= e($utilisateur['role'] === 'administrateur' ? 'Administrateur' : 'Espace service') ?></span><a class="service-front-link" href="../../../../index.php?action=dashboard">Mon profil · <?= e($utilisateur['nom']) ?></a><a class="service-front-link" href="../../../../index.php?action=logout">Déconnexion</a></div>
     </header>
     <div class="service-layout">
         <aside class="service-sidebar">
             <p class="sidebar-label">Répit Santé</p>
-            <a href="activites-liste.php">Activités</a>
+            <a href="index.php">Activités</a>
             <a class="active" href="reclamations.php">Réclamations <span>Suivi</span></a>
             <?php if ($utilisateur['role'] === 'administrateur'): ?><a href="utilisateurs.php">Utilisateurs et accès</a><?php endif; ?>
         </aside>
@@ -111,7 +116,8 @@ foreach ($toutes as $item) {
             <?php endif; ?>
         </main>
     </div>
-    <?php if ($utilisateur['role'] === 'responsable_service'): ?><script src="../assets/js/notifications.js" data-stream-url="../api/notifications-stream.php"></script><?php endif; ?>
+    <?php if (in_array($utilisateur['role'], ['responsable_service', 'administrateur'], true)): ?><script src="../assets/js/notifications.js" data-stream-url="../api/notifications-stream.php"></script><?php endif; ?>
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>
 

@@ -13,6 +13,11 @@ $currentPage = isset($_GET['page']) ? (string) $_GET['page'] : 'home';
     <link rel="stylesheet" href="../../Views/assets/css/global-header.css">
 </head>
 <body class="front-body has-rs-bar" >
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../', (string) ($_GET['page'] ?? 'public_events'));
+?>
+<?php if (!$rsShellOpen): ?>
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../index.php?action=home">
         <img src="../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -30,6 +35,7 @@ $currentPage = isset($_GET['page']) ? (string) $_GET['page'] : 'home';
         <a class="rs-cta" href="../../index.php?action=login">Mon espace</a>
     </nav>
 </div>
+<?php endif; ?>
 <header class="front-header">
     <a class="brand" href="?page=home" aria-label="Répit Santé, accueil">
         <img src="views/assets/img/repit-sante.png" alt="Répit Santé — Un parcours médical coordonné">

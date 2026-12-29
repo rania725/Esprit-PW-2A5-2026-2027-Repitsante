@@ -88,6 +88,11 @@ function dateLongue(string $date): string
     <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
 <body class="service-page has-rs-bar" >
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-reclamations');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=admin">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -106,7 +111,7 @@ function dateLongue(string $date): string
 </div>
     <header class="service-header">
         <a class="service-brand" href="../FrontOffice/messages.php"><img src="../assets/img/repit-sante-logo.png" alt="Répit Santé"></a>
-        <div><span class="service-role"><?= e($utilisateur['role'] === 'administrateur' ? 'Administrateur' : 'Espace service') ?></span><a class="service-front-link" href="../FrontOffice/profile.php">Mon profil</a><a class="service-front-link" href="../FrontOffice/logout.php">Déconnexion</a><a class="service-front-link" href="reclamations.php">← Toutes les réclamations</a></div>
+        <div><span class="service-role"><?= e($utilisateur['role'] === 'administrateur' ? 'Administrateur' : 'Espace service') ?></span><a class="service-front-link" href="../../../../index.php?action=dashboard">Mon profil</a><a class="service-front-link" href="reclamations.php">← Toutes les réclamations</a></div>
     </header>
     <main class="service-detail">
         <a class="back-link" href="reclamations.php">← Retour à la liste</a>
@@ -183,8 +188,9 @@ function dateLongue(string $date): string
         <?php endif; ?>
     </main>
     <script src="../assets/js/message-translation.js"></script>
-    <?php if ($utilisateur['role'] === 'responsable_service'): ?><script src="../assets/js/notifications.js" data-stream-url="../api/notifications-stream.php"></script><?php endif; ?>
+    <?php if (in_array($utilisateur['role'], ['responsable_service', 'administrateur'], true)): ?><script src="../assets/js/notifications.js" data-stream-url="../api/notifications-stream.php"></script><?php endif; ?>
     <script src="../assets/js/speech-to-text.js"></script>
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>
 

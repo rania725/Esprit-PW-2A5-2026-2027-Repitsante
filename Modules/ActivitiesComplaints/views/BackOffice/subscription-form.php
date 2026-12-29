@@ -45,6 +45,11 @@ $subscriptions = $subscriptionC->getAllSubscriptions();
     <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
 <body class="has-rs-bar">
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-subscriptions');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=admin">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -63,9 +68,9 @@ $subscriptions = $subscriptionC->getAllSubscriptions();
 </div>
  <nav class="navbar">
     <div class="container navbar__inner">
-      <a href="../FrontOffice/index.html">Sports Club</a>
+      <a href="../FrontOffice/index.php">Sports Club</a>
       <ul class="navbar__links">
-        <li><a href="../FrontOffice/index.html">Back to website</a></li>
+        <li><a href="../FrontOffice/index.php">Back to website</a></li>
       </ul>
     </div>
   </nav>
@@ -74,7 +79,7 @@ $subscriptions = $subscriptionC->getAllSubscriptions();
         <aside class="sidebar">
       <div class="sidebar-brand">BackOffice</div>
       <ul class="sidebar-nav">
-          <li><a href="activites-liste.php">Activities</a></li>
+          <li><a href="index.php">Activities</a></li>
         <li><a href="activite-form.php" >New Activity</a></li>
         <li><a href="adherents-liste.html">Members</a></li>
         <li><a href="adherent-form.html">New Member</a></li>
@@ -153,5 +158,6 @@ $subscriptions = $subscriptionC->getAllSubscriptions();
     </div>
     </main>
 </div>
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>

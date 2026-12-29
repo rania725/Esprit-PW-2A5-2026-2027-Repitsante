@@ -8,9 +8,9 @@ $cards = [
     ['message', $kpis['reclamations'], 'Réclamations', 'Modules/ActivitiesComplaints/views/BackOffice/reclamations.php'],
     ['calendar', $kpis['evenements'], 'Événements', 'Modules/SponsorsEvents/index.php?page=events'],
     ['users', $kpis['sponsors'], 'Sponsors', 'Modules/SponsorsEvents/index.php?page=sponsors'],
-    ['layers', $kpis['articles'], 'Articles', 'admin/index.html'],
-    ['message', $kpis['commentaires'], 'Commentaires', 'admin/commentaires.html'],
-    ['plus', $kpis['dons'], 'Dons de sang', 'admin/dons.html'],
+    ['layers', $kpis['articles'], 'Articles', url('admin-articles-view')],
+    ['message', $kpis['commentaires'], 'Commentaires', url('admin-commentaires-view')],
+    ['plus', $kpis['dons'], 'Dons de sang', url('admin-dons-view')],
     ['check', $kpis['abonnements'], 'Abonnements', 'Modules/ActivitiesComplaints/views/BackOffice/subscription-form.php'],
 ];
 $maxMonth = max(1, ...array_map(static fn (array $r): int => (int) $r['total'], $monthlyUsers ?: [['total' => 1]]));
@@ -101,6 +101,6 @@ $roleBars = [
         <a class="button button-outline" href="<?= e(url('admin_planning')) ?>">Planning RDV</a>
         <a class="button button-outline" href="Modules/SponsorsEvents/index.php?page=admin_dashboard">Bilan Événements &amp; Sponsors</a>
         <a class="button button-outline" href="Modules/ActivitiesComplaints/views/BackOffice/reclamations.php">Traiter les réclamations</a>
-        <a class="button button-outline" href="admin/comptes.html">Notifications e-mail</a>
+        <a class="button button-outline" href="<?= e(url('admin-comptes-view')) ?>">Notifications e-mail</a>
     </div>
 </section>

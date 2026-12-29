@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../includes/auth.php';
 $activities = [
     [
         'id' => 1,
@@ -61,6 +62,11 @@ $total_publiees = count(array_filter($activities, function($a) {
     <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
 <body class="has-rs-bar">
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'activities');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=home">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -87,10 +93,10 @@ $total_publiees = count(array_filter($activities, function($a) {
         </a>
       <ul class="navbar__links">
         <li><a href="index.php">Home</a></li>
-        <li><a href="activites-liste.php">Activities</a></li>
+        <li><a href="index.php">Activities</a></li>
         <li><a href="messages.php">Messages</a></li>
         <li><a href="register.php">Registration</a></li>
-        <li><a href="login.php">Login</a></li>
+        <li><a href="../../../../index.php?action=login">Login</a></li>
       </ul>
     </div>
   </nav> 
@@ -153,7 +159,7 @@ $total_publiees = count(array_filter($activities, function($a) {
                 </div>
             </div>
             <div class="about-action">
-                <a href="activites-liste.php" class="btn btn-primary">
+                <a href="index.php" class="btn btn-primary">
                     Discover our activities
                 </a>
             </div>
@@ -165,10 +171,10 @@ $total_publiees = count(array_filter($activities, function($a) {
     <div class="container footer-container">
         <div class="footer-links">
             <a href="index.php">Home</a>
-            <a href="activites-liste.php">Activities</a>
+            <a href="index.php">Activities</a>
             <a href="messages.php">Messages</a>
             <a href="register.php">Registration</a>
-            <a href="login.php">Login</a>
+            <a href="../../../../index.php?action=login">Login</a>
         </div>
         <div class="footer-contact">
             <p>Email : contact@clubsportif.tn</p>
@@ -182,5 +188,6 @@ $total_publiees = count(array_filter($activities, function($a) {
     </div>
 </footer>
 
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>

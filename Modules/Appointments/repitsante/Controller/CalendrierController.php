@@ -27,7 +27,9 @@ class CalendrierController
     public function index(): void
     {
         AuthController::requireAuth();
-        $isAdmin = ($_SESSION['role'] ?? '') === 'admin';
+        $role = (string) ($_SESSION['role'] ?? 'user');
+        $isAdmin = $role === 'admin';
+        $isMedecin = $role === 'medecin';
         [$year, $month] = $this->currentMonth();
 
         // Événements groupés par jour (AAAA-MM-JJ)
@@ -44,6 +46,13 @@ class CalendrierController
                     'label' => $label, 'class' => $busy ? 'busy' : 'free',
                     'url' => 'index.php?action=admin_creneau_edit&id=' . (int) $c['id_horaire'],
                 ];
+            } elseif ($isMedecin) {
+                $busy = (int) $c['nb_rdv'] > 0 || !(int) $c['disponibilite'];
+                $events[$c['date']][] = [
+                    'label' => $label . ($busy ? ' (réservé)' : ' (libre)'),
+                    'class' => $busy ? 'busy' : 'free',
+                    'url' => 'index.php?action=calendrier&m=' . sprintf('%04d-%02d', $year, $month),
+                ];
             } elseif ((int) $c['disponibilite'] && $c['date'] . ' ' . $c['heure'] > $now) {
                 $events[$c['date']][] = [
                     'label' => $label, 'class' => 'free',
@@ -51,7 +60,7 @@ class CalendrierController
                 ];
             }
         }
-        if (!$isAdmin) {
+        if (!$isAdmin && !$isMedecin) {
             $debut = sprintf('%04d-%02d', $year, $month);
             foreach ((new RendezVousController())->listByPatient(AuthController::userId()) as $r) {
                 if ($r['statut'] === 'actif' && strpos($r['date'], $debut) === 0) {
@@ -69,6 +78,6 @@ class CalendrierController
             'title' => 'Calendrier', 'active' => 'calendrier', 'isAdmin' => $isAdmin,
             'year' => $year, 'month' => $month, 'moisLabel' => self::MOIS[$month] . ' ' . $year,
             'events' => $events, 'prev' => $prev, 'next' => $next,
-        ], $isAdmin ? 'back' : 'front');
+        ], 'back');
     }
 }

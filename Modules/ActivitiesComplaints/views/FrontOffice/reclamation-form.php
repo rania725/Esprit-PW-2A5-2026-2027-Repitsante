@@ -1,7 +1,12 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../controllers/ReclamationController.php';
-$utilisateur = rsExigerRole(['patient'], 'login.php');
+$uCheck = rsUtilisateur();
+if ($uCheck && in_array($uCheck['role'], ['administrateur', 'responsable_service'], true)) {
+    header('Location: ../BackOffice/reclamations.php');
+    exit;
+}
+$utilisateur = rsExigerRole(['patient', 'medecin'], '../../../../index.php?action=login');
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -99,6 +104,11 @@ if (!function_exists('e')) { function e(string $value): string { return htmlspec
     <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
 <body class="messages-page has-rs-bar" >
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'reclamation-new');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=home">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -123,7 +133,7 @@ if (!function_exists('e')) { function e(string $value): string { return htmlspec
             <ul class="messages-nav__links" id="form-nav-links">
                 <li><a class="active" href="messages.php">Messages</a></li>
                 <li><a href="messages.php#notifications">Notifications</a></li>
-                <li><a href="profile.php">Mon profil</a></li>
+                <li><a href="../../../../index.php?action=dashboard">Mon profil</a></li>
             </ul>
         </nav>
     </header>
@@ -175,6 +185,7 @@ if (!function_exists('e')) { function e(string $value): string { return htmlspec
     <script src="../assets/js/speech-to-text.js"></script>
     <script src="../assets/js/voice-recording.js"></script>
     <script src="../assets/js/notifications.js" data-stream-url="../api/notifications-stream.php"></script>
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>
 

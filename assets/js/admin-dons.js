@@ -8,8 +8,11 @@
   const ACTIONS = { validee: 'Valider', rejetee: 'Rejeter', en_attente: 'Remettre en attente' };
 
   function afficherFiltres() {
+    const isEmbedded = location.pathname.endsWith('/index.php');
+    const baseHref = isEmbedded ? 'index.php?action=admin-dons-view' : 'dons.html';
+    const sep = isEmbedded ? '&' : '?';
     filtres.innerHTML = FILTRES.map(([val, lib]) =>
-      `<a href="dons.html${val ? '?statut=' + val : ''}" data-filtre="${val}" ${val === statut ? 'aria-current="page"' : ''}>${lib}</a>`).join('');
+      `<a href="${baseHref}${val ? sep + 'statut=' + val : ''}" data-filtre="${val}" ${val === statut ? 'aria-current="page"' : ''}>${lib}</a>`).join('');
   }
 
   async function charger() {
@@ -19,7 +22,7 @@
       if (!demandes.length) { liste.innerHTML = '<p class="vide">Aucune demande dans cette vue.</p>'; return; }
       liste.innerHTML = demandes.map(d => `
         <div class="don">
-          ${d.image ? `<img class="don-image" src="../uploads/dons/${encodeURIComponent(d.image)}" alt="Image jointe à la demande de ${esc(d.nom)}">` : ''}
+          ${d.image ? `<img class="don-image" src="${location.pathname.endsWith('/index.php') ? 'uploads/dons/' : '../uploads/dons/'}${encodeURIComponent(d.image)}" alt="Image jointe à la demande de ${esc(d.nom)}">` : ''}
           <div>
             <p class="meta"><span class="sang">${esc(d.type_sang)}</span><strong>${esc(d.nom)}</strong>, ${pluriel(Number(d.quantite), 'poche')}, le ${dateFr(d.date_creation)}
               <span class="badge ${d.statut === 'validee' ? 'badge-ok' : ''}">${esc(d.statut.replace('_', ' '))}</span></p>

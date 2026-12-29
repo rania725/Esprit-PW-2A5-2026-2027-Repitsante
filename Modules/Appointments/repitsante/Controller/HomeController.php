@@ -12,16 +12,19 @@ class HomeController
 {
     public function accueil(): void
     {
-        AuthController::requireRole('user');
+        AuthController::requireAuth();
+        $role = (string) ($_SESSION['role'] ?? 'user');
         $rdvs = new RendezVousController();
+        $isPatient = ($role === 'user');
         render('Home/accueil', [
-            'title' => 'Accueil',
+            'title' => $isPatient ? 'Créneaux disponibles' : 'Aperçu des créneaux',
+            'active' => 'accueil',
             'libres' => (new CreneauController())->listAvailable(),
-            'prochains' => array_filter(
+            'prochains' => $isPatient ? array_filter(
                 $rdvs->listByPatient(AuthController::userId()),
                 fn($r) => $r['statut'] === 'actif' && $r['date'] . ' ' . $r['heure'] > date('Y-m-d H:i:s')
-            ),
-        ]);
+            ) : [],
+        ], 'back');
     }
 
     public function dashboard(): void

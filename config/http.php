@@ -260,6 +260,10 @@ function render(string $view, string|array $titleOrData, array|string $dataOrLay
         ? 'medical'
         : (str_contains($normalizedViewPath, '/Modules/Appointments/') ? 'appointments' : '');
     $layout = $layout === 'back' ? 'admin' : $layout;
+    $publicViews = ['front/home', 'front/login', 'front/register', 'front/password-forgot', 'front/password-code', 'front/password-new', 'front/error'];
+    if (isset($data['account']) && $data['account'] !== null && !in_array($view, $publicViews, true)) {
+        $layout = 'admin';
+    }
     if ($moduleAssets === 'medical') {
         $viewFile = $viewPath;
         extract($data, EXTR_SKIP);

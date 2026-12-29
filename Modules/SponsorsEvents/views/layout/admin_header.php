@@ -10,6 +10,21 @@
     <link rel="stylesheet" href="../../Views/assets/css/global-header.css">
 </head>
 <body class="admin-body has-rs-bar" >
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../', (string) ($_GET['page'] ?? 'admin_dashboard'));
+?>
+<?php if ($rsShellOpen): ?>
+<style>
+    body.rs-shell-active .admin-shell > aside.admin-sidebar,
+    body.rs-shell-active .admin-shell > .admin-content > header.admin-topbar,
+    body.rs-shell-active .admin-shell > .admin-main > header.admin-topbar { display: none !important; }
+    body.rs-shell-active .admin-shell { display: block !important; min-height: 0 !important; }
+    body.rs-shell-active .admin-shell .admin-main,
+    body.rs-shell-active .admin-shell .admin-content { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+</style>
+<?php endif; ?>
+<?php if (!$rsShellOpen): ?>
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../index.php?action=admin">
         <img src="../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -26,6 +41,7 @@
         <a class="rs-cta" href="../../index.php?action=home">Voir le site</a>
     </nav>
 </div>
+<?php endif; ?>
 <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar">
         <a class="admin-brand" href="?page=admin_dashboard">

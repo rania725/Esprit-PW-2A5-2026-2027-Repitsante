@@ -138,6 +138,85 @@ try {
         case 'admin-medical':
             $dashboard->medical(AuthController::requireRole('admin'), requestText($_GET, 'q'));
             break;
+        case 'articles-view':
+        case 'article-view':
+        case 'dons-view':
+        case 'demande-don-view':
+        case 'commentaire-edit-view':
+        case 'compte-don-view':
+        case 'admin-articles-view':
+        case 'admin-article-form-view':
+        case 'admin-commentaires-view':
+        case 'admin-dons-view':
+        case 'admin-comptes-view':
+            $account = $auth->requireAuth();
+            $isHtmlAdmin = str_starts_with($action, 'admin-');
+            if ($isHtmlAdmin && $account->getRole() !== 'admin') {
+                errorPage(403, 'Accès réservé à l’administrateur.');
+                break;
+            }
+            $mapHtml = [
+                'articles-view' => ['index.html', 'Articles & Conseils', 'articles-view', ''],
+                'article-view' => ['article.html', 'Article', 'articles-view', ''],
+                'dons-view' => ['dons.html', 'Dons de sang', 'dons-view', ''],
+                'demande-don-view' => ['demande-don.html', 'Nouvelle demande de don', 'dons-view', ''],
+                'commentaire-edit-view' => ['commentaire-edit.html', 'Modifier un commentaire', 'articles-view', ''],
+                'compte-don-view' => ['compte.html', 'Mes demandes de don', 'compte-don-view', ''],
+                'admin-articles-view' => ['admin/index.html', 'Articles', 'admin-articles-view', 'admin/'],
+                'admin-article-form-view' => ['admin/article-form.html', 'Éditer un article', 'admin-articles-view', 'admin/'],
+                'admin-commentaires-view' => ['admin/commentaires.html', 'Commentaires', 'admin-commentaires-view', 'admin/'],
+                'admin-dons-view' => ['admin/dons.html', 'Demandes de don de sang', 'admin-dons-view', 'admin/'],
+                'admin-comptes-view' => ['admin/comptes.html', 'Comptes & Notifications', 'admin-comptes-view', 'admin/'],
+            ];
+            [$htmlRel, $pageTitle, $activeKey, $relSub] = $mapHtml[$action];
+            $rawHtml = (string) file_get_contents(__DIR__ . '/' . $htmlRel);
+            $mainHtml = preg_match('/<main[^>]*>(.*)<\/main>/is', $rawHtml, $mm) ? $mm[1] : $rawHtml;
+            $headScripts = [];
+            if (preg_match_all('/<script[^>]*src="([^"]+)"[^>]*><\/script>/i', $rawHtml, $sm)) {
+                foreach ($sm[1] as $src) {
+                    $resolved = $relSub !== '' ? str_replace('../', '', $src) : $src;
+                    $headScripts[] = $resolved;
+                }
+            }
+            $inlineScripts = [];
+            if (preg_match_all('/<script(?![^>]*src=)[^>]*>(.*?)<\/script>/is', $rawHtml, $ism)) {
+                $inlineScripts = $ism[1];
+            }
+            $apiPath = 'api.php';
+            // Rewrite links so navigation stays inside the permanent logged-in sidebar
+            if ($isHtmlAdmin) {
+                $mainHtml = str_replace(
+                    ['href="dons.html"', 'href="commentaires.html"', 'href="index.html"', 'href="article-form.html?', 'href="article-form.html"', 'href="comptes.html"', 'src="../uploads/', 'href="../index.php'],
+                    ['href="index.php?action=admin-dons-view"', 'href="index.php?action=admin-commentaires-view"', 'href="index.php?action=admin-articles-view"', 'href="index.php?action=admin-article-form-view&', 'href="index.php?action=admin-article-form-view"', 'href="index.php?action=admin-comptes-view"', 'src="uploads/', 'href="index.php'],
+                    $mainHtml
+                );
+            } else {
+                $mainHtml = str_replace(
+                    ['href="article.html?', 'href="demande-don.html"', 'href="commentaire-edit.html?', 'href="dons.html"', 'href="index.html#articles"', 'href="index.html"', 'href="compte.html"'],
+                    ['href="index.php?action=article-view&', 'href="index.php?action=demande-don-view"', 'href="index.php?action=commentaire-edit-view&', 'href="index.php?action=dons-view"', 'href="index.php?action=articles-view#articles"', 'href="index.php?action=articles-view"', 'href="index.php?action=compte-don-view"'],
+                    $mainHtml
+                );
+            }
+            $section = $activeKey;
+            $title = $pageTitle;
+            $message = null;
+            $moduleAssets = '';
+            $icon = static function (string $name): void { require __DIR__ . '/Views/layouts/icon.php'; };
+            ob_start();
+            echo '<link rel="stylesheet" href="assets/css/style.css">';
+            echo '<div class="' . ($isHtmlAdmin ? 'espace-back' : 'espace-front') . ' rs-embedded-html" data-api="' . e($apiPath) . '">';
+            echo $mainHtml;
+            echo '</div>';
+            foreach ($headScripts as $sc) {
+                echo '<script src="' . e($sc) . '" defer></script>';
+            }
+            foreach ($inlineScripts as $isc) {
+                echo '<script>' . $isc . '</script>';
+            }
+            echo '<script>document.body.dataset.api = "api.php";</script>';
+            $content = ob_get_clean();
+            require __DIR__ . '/Views/layouts/admin.php';
+            break;
         case 'service-space':
             $account = $auth->requireAuth();
             if (!in_array($account->getRole(), ['responsable_service', 'admin'], true)) {

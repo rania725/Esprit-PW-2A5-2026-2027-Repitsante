@@ -1,7 +1,12 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../controllers/ReclamationController.php';
-$utilisateur = rsExigerRole(['patient'], 'login.php');
+$uCheck = rsUtilisateur();
+if ($uCheck && in_array($uCheck['role'], ['administrateur', 'responsable_service'], true)) {
+    header('Location: ../BackOffice/reclamations.php');
+    exit;
+}
+$utilisateur = rsExigerRole(['patient', 'medecin'], '../../../../index.php?action=login');
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -41,6 +46,11 @@ function dateCourte(string $date): string
     <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
 <body class="messages-page has-rs-bar" >
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'reclamations');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=home">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -67,7 +77,7 @@ function dateCourte(string $date): string
             <ul class="messages-nav__links" id="messages-nav-links">
                 <li><a class="active" href="messages.php" aria-current="page">Messages</a></li>
                 <li><a href="messages.php#notifications">Notifications</a></li>
-                <li><a href="profile.php">Mon profil</a></li>
+                <li><a href="../../../../index.php?action=dashboard">Mon profil</a></li>
             </ul>
         </nav>
     </header>
@@ -173,6 +183,7 @@ function dateCourte(string $date): string
         });
     </script>
     <script src="../assets/js/notifications.js" data-stream-url="../api/notifications-stream.php"></script>
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>
 

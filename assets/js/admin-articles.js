@@ -17,7 +17,7 @@
             <td><span class="badge ${a.statut === 'publie' ? 'badge-ok' : ''}">${a.statut === 'publie' ? 'Publié' : 'Brouillon'}</span></td>
             <td>${a.nb_total}${Number(a.nb_attente) ? ` (${a.nb_attente} en attente)` : ''}</td>
             <td class="actions">
-              <a class="bouton bouton-sec" href="article-form.html?id=${a.id}">Modifier</a>
+              <a class="bouton bouton-sec" href="${location.pathname.endsWith('/index.php') ? 'index.php?action=admin-article-form-view&id=' : 'article-form.html?id='}${a.id}">Modifier</a>
               <button type="button" class="bouton bouton-danger" data-supprimer="${a.id}" data-nb="${a.nb_total}">Supprimer</button>
             </td>
           </tr>`).join('')}</tbody></table></div>`;

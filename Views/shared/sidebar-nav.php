@@ -1,10 +1,36 @@
 <?php
 /**
- * Barre latérale unifiée à catégories déroulantes (référence visuelle : Espace Médecin repit-integration).
- * Adapte automatiquement les menus selon les permissions réelles du rôle connecté.
+ * Barre latérale unifiée à catégories déroulantes (référence visuelle : Espace Médecin).
+ * - Chaque lien reste dans son espace connecté (aucun lien 403 vers un rôle interdit).
+ * - Garde la catégorie de la page active OUVERTE + mémorise l'état dans sessionStorage.
+ * - Lien actif mis en évidence en rose.
  */
 $rsRole = isset($account) ? $account->getRole() : (string) ($_SESSION['role'] ?? 'user');
-$rsCurrent = (string) ($_GET['action'] ?? ($section ?? 'home'));
+$rsCurrent = $rsCurrent ?? (string) ($_GET['action'] ?? ($section ?? 'home'));
+$rsPrefix = $rsNavPrefix ?? '';
+
+// Real SQL unread message & pending complaint counters (never fake)
+$rsUnreadMessages = 0;
+$rsNewComplaints = 0;
+try {
+    $rsUid = (int) ($_SESSION['user_id'] ?? 0);
+    if ($rsUid > 0 && class_exists('Database')) {
+        $rsPdo = Database::getConnection();
+        $stMsg = $rsPdo->prepare(
+            'SELECT COUNT(*) FROM messages m
+             INNER JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = :uid
+             WHERE m.sender_id <> :uid2 AND m.id > cp.last_read_message_id'
+        );
+        $stMsg->execute(['uid' => $rsUid, 'uid2' => $rsUid]);
+        $rsUnreadMessages = (int) $stMsg->fetchColumn();
+        if (in_array($rsRole, ['admin', 'responsable_service'], true)) {
+            $rsNewComplaints = (int) $rsPdo->query("SELECT COUNT(*) FROM reclamation WHERE statut = 'nouvelle'")->fetchColumn();
+        }
+    }
+} catch (Throwable) {
+    $rsUnreadMessages = 0;
+    $rsNewComplaints = 0;
+}
 
 $rsSvg = static function (string $name): string {
     return match ($name) {
@@ -29,8 +55,6 @@ $rsSvg = static function (string $name): string {
     };
 };
 
-$rsPrefix = $rsNavPrefix ?? '';
-
 if ($rsRole === 'medecin') {
     $rsGroups = [
         'Espace médical' => [
@@ -40,20 +64,19 @@ if ($rsRole === 'medecin') {
             ['medical-statistics', 'chart', 'Statistiques', $rsPrefix . 'index.php?action=medical-statistics'],
         ],
         'Mon planning' => [
-            ['admin_rdv', 'calendar', 'Rendez-vous', $rsPrefix . 'index.php?action=calendrier'],
-            ['accueil', 'clock', 'Créneaux', $rsPrefix . 'index.php?action=accueil'],
+            ['accueil', 'clock', 'Créneaux disponibles', $rsPrefix . 'index.php?action=accueil'],
             ['calendrier', 'calendar', 'Calendrier', $rsPrefix . 'index.php?action=calendrier'],
         ],
         'Vie de la plateforme' => [
-            ['articles', 'layers', 'Articles', $rsPrefix . 'index.html'],
-            ['commentaires', 'message', 'Commentaires', $rsPrefix . 'index.html#articles'],
+            ['articles-view', 'layers', 'Articles', $rsPrefix . 'index.php?action=articles-view'],
+            ['dons-view', 'heart', 'Dons de sang', $rsPrefix . 'index.php?action=dons-view'],
             ['public_events', 'calendar', 'Événements', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_events'],
             ['public_sponsors', 'users', 'Sponsors', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_sponsors'],
-            ['dons', 'heart', 'Dons de sang', $rsPrefix . 'dons.html'],
             ['activities', 'route', 'Activités', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/index.php'],
         ],
         'Assistance' => [
-            ['reclamations', 'message', 'Réclamations', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/messages.php'],
+            ['reclamations', 'message', 'Mes réclamations', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/messages.php'],
+            ['reclamation-new', 'plus', 'Nouvelle réclamation', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/reclamation-form.php'],
             ['messages', 'message', 'Messagerie', $rsPrefix . 'index.php?action=messages'],
             ['chatbot', 'bot', 'Chatbot', '#chat-btn'],
         ],
@@ -63,11 +86,12 @@ if ($rsRole === 'medecin') {
         ],
     ];
     $rsSelected = match ($rsCurrent) {
-        'record-create', 'record-edit', 'record-detail' => 'records',
+        'record-create', 'record-edit', 'record-detail', 'medical-records' => 'records',
         'prescription-create', 'prescription-edit', 'prescription-detail' => 'prescriptions',
-        'profile-edit' => 'dashboard',
+        'profile', 'profile-edit' => 'dashboard',
         'message-new', 'conversation' => 'messages',
-        'medical-records' => 'records',
+        'public_event_show', 'home' => 'public_events',
+        'appointments', 'calendar' => 'calendrier',
         default => $rsCurrent,
     };
 } elseif ($rsRole === 'admin') {
@@ -92,21 +116,21 @@ if ($rsRole === 'medecin') {
             ['admin-reclamations', 'message', 'Réclamations', $rsPrefix . 'Modules/ActivitiesComplaints/views/BackOffice/reclamations.php'],
         ],
         'Événements et sponsors' => [
-            ['admin_events_dash', 'chart', 'Tableau de bord', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=admin_dashboard'],
+            ['admin_dashboard', 'chart', 'Bilan & Statistiques', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=admin_dashboard'],
             ['events', 'calendar', 'Gestion des événements', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=events'],
             ['sponsors', 'users', 'Gestion des sponsors', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=sponsors'],
         ],
         'Articles et commentaires' => [
-            ['admin-articles', 'layers', 'Articles', $rsPrefix . 'admin/index.html'],
-            ['admin-comments', 'message', 'Commentaires', $rsPrefix . 'admin/commentaires.html'],
+            ['admin-articles-view', 'layers', 'Articles', $rsPrefix . 'index.php?action=admin-articles-view'],
+            ['admin-commentaires-view', 'message', 'Commentaires', $rsPrefix . 'index.php?action=admin-commentaires-view'],
         ],
         'Dons de sang' => [
-            ['admin-dons', 'heart', 'Demandes de don', $rsPrefix . 'admin/dons.html'],
-            ['dons-public', 'heart', 'Vue publique', $rsPrefix . 'dons.html'],
+            ['admin-dons-view', 'heart', 'Demandes de don', $rsPrefix . 'index.php?action=admin-dons-view'],
+            ['dons-view', 'heart', 'Vue publique', $rsPrefix . 'index.php?action=dons-view'],
         ],
         'Messagerie et notifications' => [
             ['messages', 'message', 'Messagerie interne', $rsPrefix . 'index.php?action=messages'],
-            ['admin-comptes-notif', 'bell', 'Comptes & Notifications', $rsPrefix . 'admin/comptes.html'],
+            ['admin-comptes-view', 'bell', 'Comptes & Notifications', $rsPrefix . 'index.php?action=admin-comptes-view'],
         ],
         'Mon compte' => [
             ['admin-profile', 'user', 'Profil administrateur', $rsPrefix . 'index.php?action=admin-profile'],
@@ -116,13 +140,16 @@ if ($rsRole === 'medecin') {
     $rsSelected = match ($rsCurrent) {
         'dashboard' => 'admin',
         'user-edit', 'user-details', 'user-delete' => 'users',
-        'admin_medecin_new', 'admin_medecin_edit' => 'admin_medecins',
+        'admin_medecin_new', 'admin_medecin_edit', 'medecins' => 'admin_medecins',
         'admin_creneau_new', 'admin_creneau_edit', 'appointments' => 'admin_creneaux',
         'admin_rdv_new', 'admin_rdv_edit', 'rendez-vous' => 'admin_rdv',
         'planning' => 'admin_planning',
         'calendar' => 'calendrier',
         'settings' => 'admin-settings',
         'message-new', 'conversation' => 'messages',
+        'event_show', 'event_create', 'event_edit', 'public_events', 'public_event_show' => 'events',
+        'sponsor_show', 'sponsor_create', 'sponsor_edit', 'public_sponsors' => 'sponsors',
+        'admin-reclamation' => 'admin-reclamations',
         default => $rsCurrent,
     };
 } elseif ($rsRole === 'responsable_service') {
@@ -135,8 +162,8 @@ if ($rsRole === 'medecin') {
         'Vie de la plateforme' => [
             ['public_events', 'calendar', 'Événements', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_events'],
             ['public_sponsors', 'users', 'Sponsors', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_sponsors'],
-            ['articles', 'layers', 'Articles', $rsPrefix . 'index.html'],
-            ['dons', 'heart', 'Dons de sang', $rsPrefix . 'dons.html'],
+            ['articles-view', 'layers', 'Articles', $rsPrefix . 'index.php?action=articles-view'],
+            ['dons-view', 'heart', 'Dons de sang', $rsPrefix . 'index.php?action=dons-view'],
         ],
         'Assistance' => [
             ['messages', 'message', 'Messagerie', $rsPrefix . 'index.php?action=messages'],
@@ -150,6 +177,7 @@ if ($rsRole === 'medecin') {
     $rsSelected = match ($rsCurrent) {
         'profile', 'profile-edit' => 'dashboard',
         'message-new', 'conversation' => 'messages',
+        'admin-reclamation' => 'admin-reclamations',
         default => $rsCurrent,
     };
 } else {
@@ -171,9 +199,9 @@ if ($rsRole === 'medecin') {
             ['activities', 'route', 'Activités', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/index.php'],
             ['public_events', 'calendar', 'Événements', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_events'],
             ['public_sponsors', 'users', 'Sponsors', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_sponsors'],
-            ['articles', 'layers', 'Articles', $rsPrefix . 'index.html'],
-            ['dons', 'heart', 'Dons de sang', $rsPrefix . 'dons.html'],
-            ['compte-don', 'heart', 'Mes demandes de don', $rsPrefix . 'compte.html'],
+            ['articles-view', 'layers', 'Articles', $rsPrefix . 'index.php?action=articles-view'],
+            ['dons-view', 'heart', 'Dons de sang', $rsPrefix . 'index.php?action=dons-view'],
+            ['compte-don-view', 'heart', 'Mes demandes de don', $rsPrefix . 'index.php?action=compte-don-view'],
         ],
         'Assistance' => [
             ['reclamations', 'message', 'Mes réclamations', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/messages.php'],
@@ -190,27 +218,32 @@ if ($rsRole === 'medecin') {
         'profile' => 'dashboard',
         'my-record-detail' => 'my-record',
         'my-prescription-detail' => 'my-prescriptions',
-        'rdv_edit' => 'mes_rdv',
+        'rdv_edit', 'appointments' => 'mes_rdv',
+        'calendar' => 'calendrier',
         'message-new', 'conversation' => 'messages',
         default => $rsCurrent,
     };
 }
 
 $firstGroup = true;
+$anyMatched = false;
+foreach ($rsGroups as $items) {
+    foreach ($items as [$k]) {
+        if ($k === $rsSelected) { $anyMatched = true; break 2; }
+    }
+}
 foreach ($rsGroups as $heading => $items):
     $isOpen = false;
     foreach ($items as [$key]) {
-        if ($key === $rsSelected) {
-            $isOpen = true;
-            break;
-        }
+        if ($key === $rsSelected) { $isOpen = true; break; }
     }
-    if (!$isOpen && $firstGroup && !in_array($rsSelected, array_column(array_merge(...array_values($rsGroups)), 0), true)) {
+    if (!$isOpen && !$anyMatched && $firstGroup) {
         $isOpen = true;
     }
+    $groupSlug = preg_replace('/[^a-z0-9]+/i', '-', strtolower($heading));
     $firstGroup = false;
 ?>
-    <details class="doctor-group" name="rs-sidebar-menu"<?= $isOpen ? ' open' : '' ?>>
+    <details class="doctor-group" data-group-id="<?= e($groupSlug) ?>"<?= $isOpen ? ' open' : '' ?>>
         <summary><?= e($heading) ?></summary>
         <div class="doctor-group-links">
             <?php foreach ($items as [$key, $iconName, $label, $href]):
@@ -220,8 +253,49 @@ foreach ($rsGroups as $heading => $items):
                 <a href="<?= e($href) ?>"<?= $isActive ? ' class="active" aria-current="page"' : '' ?><?= $isChatTrigger ? ' data-open-chatbot' : '' ?>>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $rsSvg($iconName) ?></svg>
                     <span class="sidebar-navigation-label"><?= e($label) ?></span>
+                    <?php if ($key === 'messages' && $rsUnreadMessages > 0): ?>
+                        <span style="margin-left:auto;background:#f32972;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;"><?= (int) $rsUnreadMessages ?></span>
+                    <?php elseif ($key === 'admin-reclamations' && $rsNewComplaints > 0): ?>
+                        <span style="margin-left:auto;background:#0097a2;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;"><?= (int) $rsNewComplaints ?></span>
+                    <?php endif; ?>
                 </a>
             <?php endforeach; ?>
         </div>
     </details>
 <?php endforeach; ?>
+<script>
+(function () {
+    const KEY = 'rs_open_groups_' + <?= json_encode($rsRole) ?>;
+    const nav = document.getElementById('rs-nav') || document.getElementById('workspace-nav');
+    if (!nav) return;
+    let saved = [];
+    try { saved = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) {}
+    const details = Array.from(nav.querySelectorAll('details.doctor-group'));
+    if (Array.isArray(saved) && saved.length) {
+        details.forEach((d) => {
+            if (saved.includes(d.dataset.groupId)) d.open = true;
+        });
+    }
+    // Guarantee the group containing the active link stays open
+    const active = nav.querySelector('a.active');
+    if (active) {
+        const parent = active.closest('details.doctor-group');
+        if (parent) parent.open = true;
+    }
+    const persist = () => {
+        try {
+            const openIds = details.filter(d => d.open).map(d => d.dataset.groupId);
+            sessionStorage.setItem(KEY, JSON.stringify(openIds));
+        } catch (e) {}
+    };
+    details.forEach(d => d.addEventListener('toggle', persist));
+    // Chatbot trigger inside sidebar
+    nav.querySelectorAll('[data-open-chatbot]').forEach(el => {
+        el.addEventListener('click', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('chat-btn');
+            if (btn) btn.click();
+        });
+    });
+})();
+</script>

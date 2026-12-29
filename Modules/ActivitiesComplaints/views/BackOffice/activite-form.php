@@ -88,6 +88,11 @@ $promotionChecked = isset($_POST['promotion'])
 </head>
 
 <body class="has-rs-bar">
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-activities');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=admin">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -107,9 +112,9 @@ $promotionChecked = isset($_POST['promotion'])
 
     <nav class="navbar">
         <div class="container navbar__inner">
-            <a href="../FrontOffice/index.html">Sports Club</a>
+            <a href="../FrontOffice/index.php">Sports Club</a>
             <ul class="navbar__links">
-                <li><a href="../FrontOffice/index.html">Back to website</a></li>
+                <li><a href="../FrontOffice/index.php">Back to website</a></li>
             </ul>
         </div>
     </nav>
@@ -119,7 +124,7 @@ $promotionChecked = isset($_POST['promotion'])
         <aside class="sidebar">
             <div class="sidebar-brand">BackOffice</div>
             <ul class="sidebar-nav">
-                <li><a href="activites-liste.php">Activities</a></li>
+                <li><a href="index.php">Activities</a></li>
                 <li>
                     <a href="activite-form.php"
                        class="<?= $id === null ? 'active' : '' ?>">
@@ -336,7 +341,7 @@ $promotionChecked = isset($_POST['promotion'])
                             <?= $id !== null ? 'Update Activity' : 'Save Activity' ?>
                         </button>
 
-                        <a href="activites-liste.php" class="btn btn-secondary">
+                        <a href="index.php" class="btn btn-secondary">
                             Cancel
                         </a>
 
@@ -348,5 +353,6 @@ $promotionChecked = isset($_POST['promotion'])
 
     </div>
 
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>

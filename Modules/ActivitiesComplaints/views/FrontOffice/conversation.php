@@ -2,7 +2,13 @@
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../controllers/ReclamationController.php';
 require_once __DIR__ . '/../../controllers/ReponseController.php';
-$utilisateur = rsExigerRole(['patient'], 'login.php');
+$uCheck = rsUtilisateur();
+if ($uCheck && in_array($uCheck['role'], ['administrateur', 'responsable_service'], true)) {
+    $cid = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
+    header('Location: ../BackOffice/reclamation-detail.php' . ($cid > 0 ? '?id=' . $cid : ''));
+    exit;
+}
+$utilisateur = rsExigerRole(['patient', 'medecin'], '../../../../index.php?action=login');
 
 if (!function_exists('e')) { function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); } }
 function dateLongue(string $date): string
@@ -47,6 +53,11 @@ $libelles = ['nouvelle' => 'En attente', 'en_cours' => 'En cours', 'resolue' => 
     <link rel="stylesheet" href="../../../../Views/assets/css/global-header.css">
 </head>
 <body class="messages-page has-rs-bar" >
+<?php
+require_once dirname(__DIR__, 4) . '/Views/shared/sidebar-shell.php';
+$rsShellOpen = rsRenderSidebarHeader('../../../../', 'reclamations');
+?>
+
 <div class="rs-universal-bar">
     <a class="rs-universal-brand" href="../../../../index.php?action=home">
         <img src="../../../../Views/assets/img/logo-repit-sante.png" alt="Répit Santé">
@@ -71,7 +82,7 @@ $libelles = ['nouvelle' => 'En attente', 'en_cours' => 'En cours', 'resolue' => 
             <ul class="messages-nav__links" id="conversation-nav-links">
                 <li><a class="active" href="messages.php">Messages</a></li>
                 <li><a href="messages.php#notifications">Notifications</a></li>
-                <li><a href="profile.php">Mon profil</a></li>
+                <li><a href="../../../../index.php?action=dashboard">Mon profil</a></li>
             </ul>
         </nav>
     </header>
@@ -131,6 +142,7 @@ $libelles = ['nouvelle' => 'En attente', 'en_cours' => 'En cours', 'resolue' => 
     </script>
     <script src="../assets/js/message-translation.js"></script>
     <script src="../assets/js/notifications.js" data-stream-url="../api/notifications-stream.php"></script>
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>
 

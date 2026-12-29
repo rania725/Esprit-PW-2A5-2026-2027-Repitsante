@@ -19,5 +19,6 @@
     </div>
     <div class="footer-bottom"><span>© <?= date('Y') ?> Répit Santé</span><span>Un accompagnement humain et coordonné</span></div>
 </footer>
+<?php if (!empty($rsShellOpen)) { rsRenderSidebarFooter(true); } ?>
 </body>
 </html>
