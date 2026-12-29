@@ -245,9 +245,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-page-heading h1 { margin: 7px 0 5px; color: var(--navy); font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 3vw, 2.35rem); }
 .admin-page-heading p { margin: 0; color: var(--muted); }
 .admin-page-heading .button { color: white; }
-.admin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.button-outline { border: 1px solid #f0b7ce; color: var(--pink); background: white; }
-.button-outline:hover { color: white; background: var(--pink); }
+.admin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
+.admin-actions .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 20px; border-radius: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.admin-actions .button-teal { border: 0; color: #ffffff !important; background: linear-gradient(115deg, #00aeb6, #008991); box-shadow: 0 8px 20px rgba(0, 174, 182, 0.24); }
+.admin-actions .button-teal:hover,
+.admin-actions .button-teal:focus-visible { color: #ffffff !important; background: linear-gradient(115deg, #0099a0, #00747b); transform: translateY(-2px); box-shadow: 0 11px 24px rgba(0, 174, 182, 0.34); }
+.admin-actions .button-teal:active { transform: translateY(0); }
+.admin-actions .button-teal:disabled { opacity: .55; cursor: not-allowed; }
+.admin-page-heading .button-outline,
+.button-outline { border: 1.5px solid #f0b7ce; color: var(--pink) !important; background: white; }
+.admin-page-heading .button-outline:hover,
+.button-outline:hover { color: white !important; background: var(--pink); }
 .flash { margin: 0 0 22px; padding: 14px 17px; border-radius: 12px; font-weight: 700; }
 .flash-success { border: 1px solid #abdcd5; color: #09665e; background: #e8faf7; }
 .flash-error { border: 1px solid #ffc6d1; color: #92223a; background: #fff0f2; }

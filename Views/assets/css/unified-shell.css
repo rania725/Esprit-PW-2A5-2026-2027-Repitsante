@@ -92,7 +92,7 @@ body.rs-shell-active > div.rs-shell-main {
     max-width: 100% !important;
     margin: 0 !important;
     margin-left: 0 !important;
-    padding: 22px clamp(20px, 2.6vw, 40px) 72px !important;
+    padding: 22px clamp(20px, 2.6vw, 40px) 96px !important;
     background: transparent !important;
     box-sizing: border-box !important;
     z-index: 1 !important;
@@ -376,13 +376,16 @@ body.admin-body > main.admin-main > header.admin-header p {
  * 4. CHATBOT FLOTTANT MODERNE (accessible sur toutes les pages connectées)
  * ============================================================================ */
 #chat-btn {
-    position: fixed !important; right: 22px !important; bottom: 22px !important;
+    position: fixed !important; right: 20px !important; bottom: 20px !important;
     width: 56px !important; height: 56px !important; border-radius: 50% !important;
     border: 0 !important; background: linear-gradient(135deg, #f32972 0%, #c5215c 100%) !important;
     color: #fff !important; font-size: 24px !important; cursor: pointer !important;
     box-shadow: 0 12px 28px rgba(243, 41, 114, 0.38) !important;
     display: grid !important; place-items: center !important; z-index: 950 !important;
     transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+@media (max-width: 720px) {
+    #chat-btn { width: 48px !important; height: 48px !important; font-size: 20px !important; right: 14px !important; bottom: 14px !important; }
 }
 #chat-btn:hover { transform: translateY(-2px) scale(1.04) !important; }
 

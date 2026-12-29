@@ -15,6 +15,8 @@
   var closeBtn = document.getElementById('chat-close');
   var clearBtn = document.getElementById('chat-clear');
 
+  var apiBase = box.getAttribute('data-api-base') || '';
+
   function add(text, who, links) {
     var m = document.createElement('div');
     m.className = 'chat-m ' + who;
@@ -22,7 +24,7 @@
     (links || []).forEach(function (l) {
       if (typeof l.url !== 'string' || (l.url.indexOf('index.php?') !== 0 && l.url.indexOf('Modules/') !== 0)) return;
       var a = document.createElement('a');
-      a.href = l.url;
+      a.href = apiBase + l.url;
       a.textContent = l.label;
       m.appendChild(a);
     });
@@ -56,10 +58,10 @@
     var useGlobalApi = /(don|sang|groupe|article|conseil|événement|evenement|sponsor|activité|activite|réclamation|reclamation|fiche|ordonnance)/.test(lower);
 
     if (useGlobalApi) {
-      fetch('api.php?action=csrf', { credentials: 'same-origin' })
+      fetch(apiBase + 'api.php?action=csrf', { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (c) {
-          return fetch('api.php?action=chatbot', {
+          return fetch(apiBase + 'api.php?action=chatbot', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': c.token || '' },

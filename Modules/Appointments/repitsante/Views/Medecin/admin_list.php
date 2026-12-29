@@ -38,7 +38,7 @@ $sortLink = function (string $col, string $label) use ($q, $service, $tri, $ordr
         <thead><tr>
             <th>#</th><th><?= $sortLink('nom', 'Médecin') ?></th><th><?= $sortLink('specialite', 'Spécialité') ?></th>
             <th><?= $sortLink('service', 'Service') ?></th><th>Contact</th><th>Statut</th>
-            <th><?= $sortLink('creneaux', 'Créneaux') ?></th><th>Actions</th>
+            <th><?= $sortLink('creneaux', 'Créneaux') ?></th><th class="th-actions">Actions</th>
         </tr></thead>
         <tbody>
         <?php foreach ($liste as $m): ?>
@@ -50,13 +50,13 @@ $sortLink = function (string $col, string $label) use ($q, $service, $tri, $ordr
                 <td><?= e($m['telephone'] ?? '') ?><br><span class="muted"><?= e($m['email'] ?? '') ?></span></td>
                 <td><span class="badge <?= $m['actif'] ? 'b-ok' : 'b-warn' ?>"><?= $m['actif'] ? 'Actif' : 'Inactif' ?></span></td>
                 <td><?= (int) $m['nb_creneaux'] ?></td>
-                <td>
+                <td class="td-actions">
                     <div class="actions">
-                        <a class="btn btn-outline btn-sm" href="index.php?action=admin_medecin_edit&amp;id=<?= (int) $m['id_medecin'] ?>">Modifier</a>
+                        <a class="btn btn-edit-soft btn-sm" href="index.php?action=admin_medecin_edit&amp;id=<?= (int) $m['id_medecin'] ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Modifier</span></a>
                         <form method="POST" action="index.php?action=admin_medecin_delete" data-confirm="Supprimer ce médecin ?">
                             <?= csrfField() ?>
                             <input type="hidden" name="id" value="<?= (int) $m['id_medecin'] ?>">
-                            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            <button type="submit" class="btn btn-danger-soft btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Supprimer</span></button>
                         </form>
                     </div>
                 </td>

@@ -300,9 +300,10 @@ function errorPage(int $status, string $description): void
         409 => 'Action impossible',
         503 => 'Service indisponible',
     ];
-    render('front/error', $titles[$status] ?? 'Une erreur est survenue', [
-        'description' => $description,
-        'account' => null,
-    ]);
+    $data = ['description' => $description];
+    if (!AuthController::isAuthenticated()) {
+        $data['account'] = null;
+    }
+    render('front/error', $titles[$status] ?? 'Une erreur est survenue', $data);
     exit;
 }

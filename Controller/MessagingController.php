@@ -126,7 +126,11 @@ final class MessagingController
 
     private function conversationId(array $input): ?int
     {
-        $id = filter_var(requestText($input, 'id'), FILTER_VALIDATE_INT, [
+        $raw = requestText($input, 'id');
+        if ($raw === '') {
+            $raw = requestText($input, 'conversation_id');
+        }
+        $id = filter_var($raw, FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1],
         ]);
         return $id === false ? null : $id;

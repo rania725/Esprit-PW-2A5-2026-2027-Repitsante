@@ -21,7 +21,7 @@
         <div class="empty">Aucun créneau.</div>
     <?php else: ?>
     <div class="table-wrap"><table>
-        <thead><tr><th>#</th><th>Service</th><th>Médecin</th><th>Date</th><th>Heure</th><th>Récurrence</th><th>Disponibilité</th><th>RDV actifs</th><th>Actions</th></tr></thead>
+        <thead><tr><th>#</th><th>Service</th><th>Médecin</th><th>Date</th><th>Heure</th><th>Récurrence</th><th>Disponibilité</th><th>RDV actifs</th><th class="th-actions">Actions</th></tr></thead>
         <tbody>
         <?php foreach ($liste as $c): ?>
             <tr>
@@ -33,13 +33,13 @@
                 <td><?= e($c['recurrence']) ?></td>
                 <td><span class="badge <?= $c['disponibilite'] ? 'b-ok' : 'b-warn' ?>"><?= $c['disponibilite'] ? 'Libre' : 'Indisponible' ?></span></td>
                 <td><?= (int) $c['nb_rdv'] ?></td>
-                <td>
+                <td class="td-actions">
                     <div class="actions">
-                        <a class="btn btn-outline btn-sm" href="index.php?action=admin_creneau_edit&amp;id=<?= (int) $c['id_horaire'] ?>">Modifier</a>
+                        <a class="btn btn-edit-soft btn-sm" href="index.php?action=admin_creneau_edit&amp;id=<?= (int) $c['id_horaire'] ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Modifier</span></a>
                         <form method="POST" action="index.php?action=admin_creneau_delete" data-confirm="Supprimer ce créneau ?">
                             <?= csrfField() ?>
                             <input type="hidden" name="id" value="<?= (int) $c['id_horaire'] ?>">
-                            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            <button type="submit" class="btn btn-danger-soft btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Supprimer</span></button>
                         </form>
                     </div>
                 </td>

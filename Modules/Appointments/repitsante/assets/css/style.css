@@ -15,13 +15,19 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle}
 th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:#f7f9fc}
 .table-wrap{overflow-x:auto}
-.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.actions form{margin:0}
+.actions{display:flex;gap:7px;align-items:center;flex-wrap:nowrap;white-space:nowrap}.actions form{margin:0;display:inline-flex}
+.th-actions,.td-actions{min-width:210px;white-space:nowrap}
 /* Boutons */
-.btn{display:inline-block;padding:9px 16px;border-radius:8px;border:1px solid var(--pink);background:var(--pink);color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
-.btn:hover{opacity:.9}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 16px;border-radius:10px;border:1px solid var(--pink);background:var(--pink);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;word-break:normal;overflow-wrap:normal;transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
+.btn:hover{opacity:.95;transform:translateY(-1px)}
 .btn-outline{background:#fff;color:var(--teal);border-color:var(--teal)}
+.btn-edit-soft{background:#e1fbfc;color:#007d81;border-color:#9fe3e5}
+.btn-edit-soft:hover{background:#00aeb6;color:#fff;border-color:#00aeb6;box-shadow:0 4px 12px rgba(0,174,182,.25)}
 .btn-danger{background:#fff;color:var(--ko);border-color:var(--ko)}
-.btn-sm{padding:5px 11px;font-size:13px}
+.btn-danger-soft{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.btn-danger-soft:hover{background:#dc2626;color:#fff;border-color:#dc2626;box-shadow:0 4px 12px rgba(220,38,38,.25)}
+.btn-sm{padding:6px 12px;font-size:12.5px;min-height:33px;border-radius:9px;white-space:nowrap;word-break:normal;overflow-wrap:normal;line-height:1.1}
+.btn-sm svg{width:14px;height:14px;flex:0 0 14px}
 /* Badges */
 .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700}
 .b-ok{background:#e6f4ea;color:var(--ok)}.b-ko{background:#fce8e6;color:var(--ko)}.b-info{background:#e0f4f7;color:var(--teal)}.b-warn{background:#fff4e0;color:#b36b00}

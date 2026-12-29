@@ -122,7 +122,7 @@
     <?php endif; ?>
     <?php if (isset($account)): ?>
         <button type="button" id="chat-btn" aria-label="Ouvrir l’assistant">💬</button>
-        <div id="chat-box" data-csrf="<?= e(csrfToken()) ?>" data-url="<?= e(url('chatbot')) ?>" role="dialog" aria-label="Assistant Répit Santé">
+        <div id="chat-box" data-csrf="<?= e(csrfToken()) ?>" data-url="<?= e(url('chatbot')) ?>" data-api-base="" role="dialog" aria-label="Assistant Répit Santé">
             <div class="chat-head">Assistant Répit Santé</div>
             <div class="chat-log" id="chat-log"></div>
             <div class="chat-sug" id="chat-sug">

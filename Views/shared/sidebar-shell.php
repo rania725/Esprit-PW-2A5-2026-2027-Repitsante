@@ -186,11 +186,15 @@ function rsRenderSidebarHeader(string $basePrefix, string $activeKey = '', strin
         document.body.classList.add('rs-shell-active', 'admin-body');
         document.body.classList.remove('has-rs-bar');
     </script>
+    <?php
+    $GLOBALS['rsShellMeta'] = [
+        'base' => $basePrefix,
+        'csrf' => $csrf,
+        'role' => $rsRole,
+    ];
+    ?>
     <?php if (is_file(dirname(__DIR__, 2) . '/Views/assets/js/rs-form-validate.js')): ?>
         <script src="<?= e($basePrefix . 'Views/assets/js/rs-form-validate.js') ?>" defer></script>
-    <?php endif; ?>
-    <?php if (is_file(dirname(__DIR__, 2) . '/Modules/Appointments/repitsante/assets/js/chatbot.js')): ?>
-        <script src="<?= e($basePrefix . 'Modules/Appointments/repitsante/assets/js/chatbot.js') ?>" defer></script>
     <?php endif; ?>
     <?php
     return true;
@@ -200,5 +204,42 @@ function rsRenderSidebarFooter(bool $opened): void
 {
     if ($opened) {
         echo '</div>';
+        $meta = $GLOBALS['rsShellMeta'] ?? null;
+        $chatbotJs = dirname(__DIR__, 2) . '/Modules/Appointments/repitsante/assets/js/chatbot.js';
+        if (is_array($meta) && is_file($chatbotJs)) {
+            $base = (string) ($meta['base'] ?? '');
+            $csrf = (string) ($meta['csrf'] ?? csrfToken());
+            $role = (string) ($meta['role'] ?? 'user');
+            ?>
+            <button type="button" id="chat-btn" aria-label="Ouvrir l’assistant Répit Santé" title="Assistant Répit Santé">💬</button>
+            <div id="chat-box" data-csrf="<?= e($csrf) ?>" data-url="<?= e($base . 'index.php?action=chatbot') ?>" data-api-base="<?= e($base) ?>" data-role="<?= e($role) ?>" role="dialog" aria-label="Assistant Répit Santé">
+                <div class="chat-head">
+                    <div class="chat-head-title">
+                        <span class="chat-head-avatar" aria-hidden="true">🤖</span>
+                        <div>
+                            Assistant Répit Santé
+                            <span class="chat-head-sub">Aide instantanée · RDV, dons, articles</span>
+                        </div>
+                    </div>
+                    <div class="chat-head-actions">
+                        <button type="button" id="chat-clear" title="Nouvelle conversation" aria-label="Nouvelle conversation">🗑</button>
+                        <button type="button" id="chat-close" title="Fermer" aria-label="Fermer">✕</button>
+                    </div>
+                </div>
+                <div class="chat-log" id="chat-log"></div>
+                <div class="chat-sug" id="chat-sug">
+                    <button type="button">Créneaux libres</button>
+                    <button type="button">Médecins</button>
+                    <button type="button">Dons de sang</button>
+                    <button type="button">Articles</button>
+                </div>
+                <form class="chat-form" id="chat-form" autocomplete="off">
+                    <input type="text" id="chat-input" maxlength="200" placeholder="Posez votre question…">
+                    <button type="submit">Envoyer</button>
+                </form>
+            </div>
+            <script src="<?= e($base . 'Modules/Appointments/repitsante/assets/js/chatbot.js?v=' . filemtime($chatbotJs)) ?>" defer></script>
+            <?php
+        }
     }
 }

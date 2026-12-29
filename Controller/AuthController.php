@@ -30,6 +30,25 @@ final class AuthController
             if ($errors === []) {
                 $errors = $this->writeUser($values + ['role' => 'user'], $password);
                 if ($errors === []) {
+                    $st = Database::getConnection()->prepare(
+                        'SELECT id, username, first_name, role, is_blocked FROM users WHERE email = ? LIMIT 1'
+                    );
+                    $st->execute([$values['email']]);
+                    $created = $st->fetch();
+                    if (is_array($created) && (int) $created['is_blocked'] === 0) {
+                        session_regenerate_id(true);
+                        $_SESSION = [
+                            'user_id' => (int) $created['id'],
+                            'role' => (string) $created['role'],
+                            'last_activity' => time(),
+                        ];
+                        $displayName = trim((string) ($created['first_name'] ?? ''));
+                        if ($displayName === '') {
+                            $displayName = (string) $created['username'];
+                        }
+                        flash("Bienvenue chez Répit Santé, {$displayName} ! Votre compte a été créé avec succès.");
+                        redirect('dashboard');
+                    }
                     flash('Ton compte a été créé. Tu peux te connecter.');
                     redirect('login');
                 }

@@ -2,7 +2,7 @@
     <div><span class="eyebrow eyebrow-pink">VUE D’ENSEMBLE</span><h1>Tableau de bord</h1><p>Bienvenue dans votre espace de gestion Répit Santé.</p></div>
     <div class="admin-actions">
         <a class="button button-pink" href="?page=event_create"><span>＋</span> Ajouter un événement</a>
-        <a class="button button-outline" href="?page=sponsor_create"><span>＋</span> Ajouter un sponsor</a>
+        <a class="button button-teal" href="?page=sponsor_create"><span>＋</span> Ajouter un sponsor</a>
     </div>
 </div>
 

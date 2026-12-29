@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b2452">
     <title>Administration — Répit Santé</title>
-    <link rel="stylesheet" href="views/assets/css/repit-sante.css">
+    <link rel="stylesheet" href="views/assets/css/repit-sante.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/css/repit-sante.css') ?>">
     <script src="views/assets/js/repit-sante.js" defer></script>
     <link rel="stylesheet" href="../../Views/assets/css/global-header.css">
 </head>

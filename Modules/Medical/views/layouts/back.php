@@ -68,7 +68,7 @@
     </main>
 </div>
 <button type="button" id="chat-btn" aria-label="Ouvrir l’assistant Répit Santé" title="Assistant Répit Santé">💬</button>
-<div id="chat-box" data-csrf="<?= e(csrfToken()) ?>" data-url="<?= e(url('chatbot')) ?>" role="dialog" aria-label="Assistant Répit Santé">
+<div id="chat-box" data-csrf="<?= e(csrfToken()) ?>" data-url="<?= e(url('chatbot')) ?>" data-api-base="" role="dialog" aria-label="Assistant Répit Santé">
     <div class="chat-head">
         <div class="chat-head-title">
             <span class="chat-head-avatar" aria-hidden="true">🤖</span>

@@ -6,8 +6,9 @@ $peerRoleLabel = match ((string) ($conversation['peer_role'] ?? 'user')) {
     default => 'Utilisateur',
 };
 $currentUserId = $account->getId();
+$messages = $conversation['messages'] ?? [];
 ?>
-<section style="background:#fff;border:1px solid #f0dce5;border-radius:22px;overflow:hidden;box-shadow:0 12px 30px rgba(8,38,83,.07);display:flex;flex-direction:column;min-height:540px;max-width:980px;">
+<section style="background:#fff;border:1px solid #f0dce5;border-radius:22px;overflow:hidden;box-shadow:0 12px 30px rgba(8,38,83,.07);display:flex;flex-direction:column;min-height:520px;max-width:980px;margin-bottom:84px;">
     <div style="padding:14px 20px;background:linear-gradient(115deg,#082653,#0c3c73);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:12px;">
             <a href="<?= e(url('messages')) ?>" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:10px;font-weight:700;font-size:.86rem;">← Retour</a>
@@ -41,18 +42,20 @@ $currentUserId = $account->getId();
 
     <form method="post" action="<?= e(url('message-send')) ?>" style="padding:12px 16px;border-top:1px solid #f0dce5;background:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;">
         <?php require __DIR__ . '/../layouts/csrf.php'; ?>
-        <input type="hidden" name="conversation_id" value="<?= (int) $conversation['id'] ?>">
+        <input type="hidden" name="id" value="<?= (int) $conversation['id'] ?>">
         <button type="button" id="rs-emoji-btn" title="Insérer un emoji" style="background:#fff0f7;color:#c5215c;border:1px solid #f3c4d7;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:1.05rem;">😊</button>
         <button type="button" id="rs-dict-btn" title="Dictée vocale" style="background:#e1fbfc;color:#007d81;border:1px solid #b9ecee;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:1.05rem;">🎙️</button>
-        <input type="text" id="rs-msg-input" name="body" maxlength="2000" required placeholder="Écrivez votre message…" style="flex:1;min-width:180px;padding:11px 14px;border:1.5px solid #e2cdd8;border-radius:12px;font-size:.95rem;">
-        <button type="submit" style="background:linear-gradient(120deg,#f32972,#c5215c);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;">Envoyer ➤</button>
+        <input type="text" id="rs-msg-input" name="body" value="<?= e($body ?? '') ?>" maxlength="5000" required placeholder="Écrivez votre message…" style="flex:1;min-width:180px;padding:11px 14px;border:1.5px solid #e2cdd8;border-radius:12px;font-size:.95rem;">
+        <button type="submit" style="background:linear-gradient(120deg,#f32972,#c5215c);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;white-space:nowrap;">Envoyer ➤</button>
     </form>
+    <p id="rs-dict-status" role="status" aria-live="polite" hidden style="margin:0;padding:6px 16px 10px;font-size:.82rem;color:#b42350;background:#fff;"></p>
 </section>
 <script>
 (function(){
     const log = document.getElementById('rs-conv-log');
     if (log) log.scrollTop = log.scrollHeight;
     const inp = document.getElementById('rs-msg-input');
+    const dictStatus = document.getElementById('rs-dict-status');
     const emojis = ['😊','🙏','👍','❤️','🩺','📅','✅','👋'];
     let idx = 0;
     document.getElementById('rs-emoji-btn')?.addEventListener('click', () => {
@@ -62,7 +65,11 @@ $currentUserId = $account->getId();
     });
     document.getElementById('rs-dict-btn')?.addEventListener('click', (ev) => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { alert('Dictée vocale non disponible sur ce navigateur.'); return; }
+        if (!SR) {
+            if (dictStatus) { dictStatus.textContent = 'Dictée vocale non disponible sur ce navigateur.'; dictStatus.hidden = false; }
+            return;
+        }
+        if (dictStatus) dictStatus.hidden = true;
         const rec = new SR();
         rec.lang = 'fr-FR';
         ev.currentTarget.textContent = '🔴';
@@ -71,7 +78,10 @@ $currentUserId = $account->getId();
             if (inp && t) inp.value += (inp.value ? ' ' : '') + t;
         };
         rec.onend = () => { ev.currentTarget.textContent = '🎙️'; };
-        rec.onerror = () => { ev.currentTarget.textContent = '🎙️'; };
+        rec.onerror = () => {
+            ev.currentTarget.textContent = '🎙️';
+            if (dictStatus) { dictStatus.textContent = 'Microphone indisponible ou permission refusée.'; dictStatus.hidden = false; }
+        };
         rec.start();
     });
 })();

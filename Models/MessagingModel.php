@@ -24,7 +24,14 @@ final class MessagingModel
         $parameters = [$userId];
 
         if ($query !== '') {
-            $sql .= ' WHERE LOCATE(?, peer.username) > 0 OR LOCATE(?, COALESCE(latest.body, \'\')) > 0';
+            $sql .= " WHERE LOCATE(?, peer.username) > 0
+                         OR LOCATE(?, COALESCE(peer.first_name, '')) > 0
+                         OR LOCATE(?, COALESCE(peer.last_name, '')) > 0
+                         OR LOCATE(?, TRIM(CONCAT(COALESCE(peer.first_name, ''), ' ', COALESCE(peer.last_name, '')))) > 0
+                         OR LOCATE(?, COALESCE(latest.body, '')) > 0";
+            $parameters[] = $query;
+            $parameters[] = $query;
+            $parameters[] = $query;
             $parameters[] = $query;
             $parameters[] = $query;
         }
@@ -187,7 +194,12 @@ final class MessagingModel
     public function recipients(int $userId): array
     {
         $statement = Database::getConnection()->prepare(
-            'SELECT id, username FROM users WHERE id <> ? ORDER BY username'
+            "SELECT id,
+                    COALESCE(NULLIF(TRIM(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))), ''), username) AS display_name,
+                    username, role
+             FROM users
+             WHERE id <> ? AND is_blocked = 0
+             ORDER BY display_name, username"
         );
         $statement->execute([$userId]);
         return $statement->fetchAll();
