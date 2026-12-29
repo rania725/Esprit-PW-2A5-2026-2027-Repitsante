@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 if (getenv('REPIT_DB_NAME') === false || getenv('REPIT_DB_NAME') === '') {
-    putenv('REPIT_DB_NAME=repit_sante_integration_v1_test');
+    putenv('REPIT_DB_NAME=repit_sante_final');
 }
 
 require_once __DIR__ . '/config/http.php';
@@ -16,7 +16,7 @@ header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 
-require_once __DIR__ . '/config/Database.php';
+require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/Models/UserModel.php';
 require_once __DIR__ . '/Models/MessagingModel.php';
 require_once __DIR__ . '/Models/PasswordResetModel.php';
@@ -134,6 +134,39 @@ try {
                 'prescriptionTotal' => $prescriptions->countAll(),
             ], 'back');
             break;
+        case 'admin-medical':
+            $dashboard->medical(AuthController::requireRole('admin'), requestText($_GET, 'q'));
+            break;
+        case 'service-space':
+            $account = $auth->requireAuth();
+            if (!in_array($account->getRole(), ['responsable_service', 'admin'], true)) {
+                errorPage(403, 'Accès réservé au responsable de service ou à l’administrateur.');
+                break;
+            }
+            header('Location: Modules/ActivitiesComplaints/views/BackOffice/reclamations.php');
+            exit;
+        case 'admin-events':
+            AuthController::requireRole('admin');
+            header('Location: Modules/SponsorsEvents/index.php?page=admin_dashboard');
+            exit;
+        case 'public-events':
+            header('Location: Modules/SponsorsEvents/index.php?page=public_events');
+            exit;
+        case 'public-sponsors':
+            header('Location: Modules/SponsorsEvents/index.php?page=public_sponsors');
+            exit;
+        case 'articles-page':
+            header('Location: index.html');
+            exit;
+        case 'dons-page':
+            header('Location: dons.html');
+            exit;
+        case 'activites-page':
+            header('Location: Modules/ActivitiesComplaints/views/FrontOffice/index.php');
+            exit;
+        case 'reclamations-page':
+            header('Location: Modules/ActivitiesComplaints/views/FrontOffice/reclamation-form.php');
+            exit;
         case 'medical-statistics':
             require_role('doctor');
             render('BackOffice/statistics', [

@@ -8,19 +8,28 @@ $navigation = $isMedicalDoctor ? [
     ['users', 'Fiches médicales', url('records'), $section === 'medical-records'],
     ['layers', 'Ordonnances', url('prescriptions'), $section === 'prescriptions'],
     ['layers', 'Statistiques médicales', url('medical-statistics'), $section === 'medical-statistics'],
+    ['calendar', 'Calendrier', url('calendrier'), $section === 'calendar'],
+    ['calendar', 'Événements', url('public-events'), false],
+    ['grid', 'Articles', url('articles-page'), false],
 ] : [
     ['grid', 'Tableau de bord', url('admin'), $section === 'dashboard'],
     ['users', 'Gestion des utilisateurs', url('users'), in_array($section, ['users', 'user-create', 'user-edit', 'user-details'], true)],
     ['plus', 'Ajouter un utilisateur', url('user-create'), $section === 'user-create'],
     ['layers', 'Statistiques', url('statistics'), $section === 'statistics'],
     ['lock', 'Utilisateurs bloqués', url('blocked-users'), $section === 'blocked-users'],
-    ['user', 'Profil administrateur', url('admin-profile'), $section === 'admin-profile'],
-    ['settings', 'Paramètres', url('admin-settings'), $section === 'settings'],
+    ['user', 'Comptes & Notifications', 'admin/comptes.html', false],
     ['calendar', 'Suivi des rendez-vous', url('admin_planning'), $section === 'planning'],
     ['calendar', 'Créneaux', url('admin_creneaux'), $section === 'appointments'],
     ['user', 'Médecins', url('admin_medecins'), $section === 'medecins'],
     ['calendar', 'Rendez-vous', url('admin_rdv'), $section === 'rendez-vous'],
     ['calendar', 'Calendrier', url('calendrier'), $section === 'calendar'],
+    ['route', 'Coordination médicale', url('admin-medical'), $section === 'medical'],
+    ['calendar', 'Sponsors & Événements', url('admin-events'), false],
+    ['layers', 'Activités & Réclamations', url('service-space'), false],
+    ['grid', 'Articles & Commentaires', 'admin/index.html', false],
+    ['plus', 'Dons de sang', 'admin/dons.html', false],
+    ['user', 'Profil administrateur', url('admin-profile'), $section === 'admin-profile'],
+    ['settings', 'Paramètres', url('admin-settings'), $section === 'settings'],
 ];
 ?>
 <!doctype html>
@@ -31,6 +40,7 @@ $navigation = $isMedicalDoctor ? [
     <title><?= e($title) ?> · Répit Santé</title>
     <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/style.css')) ?>">
     <link rel="stylesheet" href="<?= e(assetUrl('Modules/Integration/assets/css/modules.css')) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/repit-theme.css')) ?>">
     <script src="<?= e(assetUrl('Views/assets/js/dashboard.js')) ?>" defer></script>
 <?php if ($moduleAssets !== 'appointments'): ?>
     <script src="<?= e(assetUrl('Views/assets/js/validation.js')) ?>" defer></script>

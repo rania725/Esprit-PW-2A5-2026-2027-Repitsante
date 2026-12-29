@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espace utilisateur | Répit Santé</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/common.js" defer></script>
+  <script src="assets/js/compte-don.js" defer></script>
+</head>
+<body class="espace-front page-compte" data-api="api.php">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"></a>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a><a href="dons.html">Dons de sang</a><a href="compte.html">Espace utilisateur</a><a href="admin/connexion.html">Administration</a>
+    </nav>
+  </div>
+  <div class="access-tools"><button id="police-moins" type="button">A−</button><button id="police-plus" type="button">A+</button><button id="contraste" type="button">Contraste élevé</button><button id="lecture" type="button">Écouter la page</button></div>
+</header>
+<main id="contenu" class="conteneur" data-lisible>
+  <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+  <h1>Espace utilisateur</h1>
+  <p>Suivez les étapes une par une pour accéder à votre compte et gérer vos demandes de don.</p>
+
+  <section id="step-login" class="service-card account-step">
+    <div>
+      <p class="eyebrow">ÉTAPE 1 · CONNEXION</p><h2>Se connecter</h2>
+      <form id="login" novalidate>
+        <div class="champ"><label for="login-username">Nom d'utilisateur</label><input id="login-username" name="username" autocomplete="username" required><span id="err-login-username" class="erreur" role="alert" hidden></span></div>
+        <div class="champ"><label for="login-password">Mot de passe</label><input id="login-password" name="password" type="password" autocomplete="current-password" required><span id="err-login-password" class="erreur" role="alert" hidden></span></div>
+        <div class="verification"><div id="captcha-login" class="captcha-puzzle" data-form="login"></div><span id="err-login-recaptcha" class="erreur" role="alert" hidden></span></div>
+        <button class="bouton" type="submit">Se connecter</button>
+      </form>
+      <div class="account-links"><button class="link-button" type="button" data-go="register">Créer un compte</button><button class="link-button" type="button" data-go="forgot">Mot de passe oublié ?</button></div>
+    </div>
+  </section>
+
+  <section id="step-register" class="service-card account-step" hidden>
+    <div>
+      <p class="eyebrow">ÉTAPE 1 · INSCRIPTION</p><h2>Créer votre compte</h2>
+      <form id="register">
+        <div class="champ"><label for="register-username">Nom d'utilisateur</label><input id="register-username" name="username" minlength="2" maxlength="80" autocomplete="username" required></div>
+        <div class="champ"><label for="register-email">Adresse e-mail</label><input id="register-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="champ"><label for="register-password">Mot de passe (10 caractères minimum)</label><input id="register-password" name="password" type="password" minlength="10" autocomplete="new-password" required></div>
+        <div class="verification"><div id="captcha-register" class="captcha-puzzle" data-form="register"></div><span id="err-register-recaptcha" class="erreur" role="alert" hidden></span></div>
+        <button class="bouton" type="submit">Créer mon compte et recevoir le code</button>
+      </form>
+      <p class="account-links"><button class="link-button" type="button" data-go="login">Retour à la connexion</button></p>
+    </div>
+  </section>
+
+  <section id="step-verify" class="service-card account-step" hidden>
+    <div>
+      <p class="eyebrow">ÉTAPE 2 · VÉRIFICATION</p><h2>Vérifier votre adresse e-mail</h2>
+      <p>Un code à 6 chiffres a été envoyé à votre adresse e-mail. Saisissez-le ci-dessous.</p>
+      <form id="verify">
+        <div class="champ"><label for="verify-email">Adresse e-mail</label><input id="verify-email" name="email" type="email" required></div>
+        <div class="champ"><label for="verify-code">Code de vérification</label><input id="verify-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+        <button class="bouton" type="submit">Vérifier mon adresse</button>
+      </form>
+      <p class="account-links"><button class="link-button" type="button" data-go="register">Retour à l'inscription</button> <button class="link-button" type="button" id="resend-code">Renvoyer le code</button></p>
+    </div>
+  </section>
+
+  <section id="step-forgot" class="service-card account-step" hidden>
+    <div>
+      <p class="eyebrow">ÉTAPE 1 · RÉCUPÉRATION</p><h2>Mot de passe oublié</h2>
+      <p>Saisissez l'adresse e-mail associée à votre compte pour recevoir un code de vérification.</p>
+      <form id="forgot">
+        <div class="champ"><label for="forgot-email">Adresse e-mail</label><input id="forgot-email" name="email" type="email" required></div>
+        <button class="bouton" type="submit">Envoyer le code</button>
+      </form>
+      <p class="account-links"><button class="link-button" type="button" data-go="login">Retour à la connexion</button></p>
+    </div>
+  </section>
+
+  <section id="step-reset" class="service-card account-step" hidden>
+    <div>
+      <p class="eyebrow">ÉTAPE 2 · NOUVEAU MOT DE PASSE</p><h2>Vérifier le code et choisir un mot de passe</h2>
+      <p>Entrez le code reçu par e-mail, puis choisissez votre nouveau mot de passe.</p>
+      <form id="reset">
+        <div class="champ"><label for="reset-email">Adresse e-mail</label><input id="reset-email" name="email" type="email" required></div>
+        <div class="champ"><label for="reset-code">Code reçu</label><input id="reset-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+        <div class="champ"><label for="reset-password">Nouveau mot de passe</label><input id="reset-password" name="password" type="password" minlength="10" autocomplete="new-password" required></div>
+        <button class="bouton" type="submit">Valider le nouveau mot de passe</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="mon-compte" class="service-card account-step" hidden>
+    <div>
+      <p class="eyebrow">ESPACE PERSONNEL</p><h2>Mon compte</h2>
+      <h3>Mes informations</h3>
+      <div class="profile-photo-wrap">
+        <img id="profile-photo" class="profile-photo" alt="Photo de profil" hidden>
+      </div>
+      <form id="profile" enctype="multipart/form-data">
+        <div class="champ"><label for="profile-username">Nom d'utilisateur</label><input id="profile-username" name="username" required></div>
+        <div class="champ"><label for="profile-email">Adresse e-mail</label><input id="profile-email" name="email" type="email" required></div>
+        <div class="champ"><label for="profile-photo-input">Photo de profil</label><input id="profile-photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><span class="aide">JPG, PNG ou WebP, 2 Mo maximum.</span><span id="profile-photo-error" class="erreur" role="alert"></span></div>
+        <button class="bouton" type="submit">Enregistrer les modifications</button>
+      </form>
+      <h3>Mes demandes de don</h3>
+      <div id="mes-demandes"></div>
+      <section id="edition-demande" class="resume" hidden aria-labelledby="edition-demande-titre">
+        <h3 id="edition-demande-titre">Modifier ma demande</h3>
+        <form id="form-edition-demande" novalidate>
+          <input type="hidden" name="id">
+          <div class="champ">
+            <label for="edition-nom">Nom</label>
+            <input id="edition-nom" name="nom" type="text" minlength="2" maxlength="80" required>
+          </div>
+          <div class="champ">
+            <label for="edition-type-sang">Type de sang</label>
+            <select id="edition-type-sang" name="type_sang" required>
+              <option value="">Choisir un type de sang</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+          <div class="champ">
+            <label for="edition-quantite">Quantité (nombre de poches)</label>
+            <input id="edition-quantite" name="quantite" type="number" min="1" max="10" required>
+          </div>
+          <p id="edition-erreur" class="erreur" role="alert"></p>
+          <div class="actions">
+            <button class="bouton" type="submit">Enregistrer les modifications</button>
+            <button id="annuler-edition" class="bouton bouton-sec" type="button">Annuler</button>
+          </div>
+        </form>
+      </section>
+      <button id="logout" class="bouton bouton-sec" type="button">Déconnexion</button>
+      <button id="deactivate-account" class="bouton bouton-danger" type="button">Désactiver mon compte</button>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><img src="assets/images-logo-repit-sante.jpg" alt="Répit Santé"><p>Un parcours médical coordonné, moins de déplacements.</p></div></footer>
+</body>
+</html>

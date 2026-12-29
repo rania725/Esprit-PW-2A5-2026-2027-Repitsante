@@ -11,6 +11,7 @@
     ?>
     <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/style.css') . '?v=' . filemtime($stylePath)) ?>">
     <link rel="stylesheet" href="<?= e(assetUrl('Modules/Integration/assets/css/modules.css')) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/repit-theme.css')) ?>">
 <?php if ($moduleAssets !== 'appointments'): ?>
     <script src="<?= e(assetUrl('Views/assets/js/validation.js') . '?v=' . filemtime($validationScriptPath)) ?>" defer></script>
     <?php endif; ?>
@@ -50,24 +51,35 @@
                     <a href="<?= e(url('home')) ?>"<?= ($section ?? '') === 'home' ? ' aria-current="page"' : '' ?>>Accueil</a>
                 <?php endif; ?>
                 <a href="<?= e(url('messages')) ?>"<?= ($section ?? '') === 'messages' ? ' aria-current="page"' : '' ?>>Messages</a>
-                <span class="front-nav-disabled" aria-disabled="true">Notifications</span>
+                <a href="<?= e(url('public-events')) ?>">Événements</a>
+                <a href="<?= e(url('activites-page')) ?>">Activités</a>
+                <a href="<?= e(url('articles-page')) ?>">Articles</a>
+                <a href="<?= e(url('dons-page')) ?>">Dons</a>
                 <a href="<?= e(url('dashboard')) ?>"<?= ($section ?? '') === 'profile' ? ' aria-current="page"' : '' ?>>Mon profil</a>
                 <?php if ($account->getRole() === 'user'): ?>
                     <a href="<?= e(url('accueil')) ?>"<?= ($section ?? '') === 'appointments' ? ' aria-current="page"' : '' ?>>Rendez-vous</a>
-                    <a href="<?= e(url('my-record')) ?>"<?= ($section ?? '') === 'medical' ? ' aria-current="page"' : '' ?>>Ma fiche médicale</a>
-                    <a href="<?= e(url('my-prescriptions')) ?>">Mes ordonnances</a>
+                    <a href="<?= e(url('my-record')) ?>"<?= ($section ?? '') === 'medical' ? ' aria-current="page"' : '' ?>>Ma fiche</a>
+                    <a href="<?= e(url('my-prescriptions')) ?>">Ordonnances</a>
+                    <a href="<?= e(url('reclamations-page')) ?>">Réclamations</a>
+                <?php endif; ?>
+                <?php if ($account->getRole() === 'responsable_service'): ?>
+                    <a href="<?= e(url('service-space')) ?>">Espace service</a>
                 <?php endif; ?>
                 <?php if ($account->getRole() === 'admin'): ?>
                     <a href="<?= e(url('admin')) ?>">Back Office</a>
                 <?php endif; ?>
                 <?php if ($account->getRole() === 'medecin'): ?>
-                    <a href="<?= e(url('medical')) ?>">Espace médical</a>
+                    <a href="<?= e(url('medical')) ?>">Espace médecin</a>
                 <?php endif; ?>
                 <form class="inline-form" method="post" action="<?= e(url('logout')) ?>">
                     <?php require __DIR__ . '/csrf.php'; ?>
                     <button class="button button-outline front-logout" type="submit">Se déconnecter</button>
                 </form>
             <?php else: ?>
+                <a href="<?= e(url('public-events')) ?>">Événements</a>
+                <a href="<?= e(url('activites-page')) ?>">Activités</a>
+                <a href="<?= e(url('articles-page')) ?>">Articles</a>
+                <a href="<?= e(url('dons-page')) ?>">Dons</a>
                 <a href="<?= e(url('login')) ?>">Connexion</a>
                 <a class="button" href="<?= e(url('register')) ?>">Créer un compte</a>
             <?php endif; ?>

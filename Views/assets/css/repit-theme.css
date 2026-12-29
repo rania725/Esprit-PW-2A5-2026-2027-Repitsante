@@ -1,0 +1,192 @@
+/* ============================================================================
+ * Répit Santé — Charte graphique unifiée (référence visuelle : Espace Médecin)
+ * Tokens harmonisés sur l'ensemble des modules : Utilisateurs, Médical, RDV,
+ * Articles & Dons, Sponsors & Événements, Activités & Réclamations.
+ * ============================================================================ */
+
+:root {
+    --rs-ink: #082653;
+    --rs-muted: #69758b;
+    --rs-teal: #00aeb6;
+    --rs-teal-dark: #078b96;
+    --rs-mint: #e1fbfc;
+    --rs-purple: #7862b8;
+    --rs-pink: #f32972;
+    --rs-pink-dark: #dc1f62;
+    --rs-pink-pale: #fff0f7;
+    --rs-line: #f5c9dd;
+    --rs-surface: #ffffff;
+    --rs-bg: #fff1f7;
+    --rs-danger: #c74747;
+    --rs-success: #28a36a;
+    --rs-shadow: 0 10px 24px rgba(211, 37, 105, 0.11);
+    --rs-radius: 14px;
+    --rs-radius-lg: 22px;
+    --rs-hero: linear-gradient(112deg, #082653 0%, #0b3974 65%, #07528a 100%);
+    /* Compatibilité variables des anciens modules */
+    --ink: var(--rs-ink);
+    --muted: var(--rs-muted);
+    --teal: var(--rs-teal);
+    --teal-dark: var(--rs-teal-dark);
+    --mint: var(--rs-mint);
+    --pink: var(--rs-pink);
+    --pink-dark: var(--rs-pink-dark);
+    --pink-pale: var(--rs-pink-pale);
+    --line: var(--rs-line);
+    --surface: var(--rs-surface);
+    --background: var(--rs-bg);
+    --primary: var(--rs-pink);
+    --primary-dark: var(--rs-pink-dark);
+    --navy: var(--rs-ink);
+    --secondary: var(--rs-teal);
+    --accent: var(--rs-pink);
+    --shadow: var(--rs-shadow);
+}
+
+body.admin-body,
+body.front-body,
+body.rs-themed {
+    background: var(--rs-bg);
+    color: var(--rs-ink);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* En-tête et navigation harmonisés */
+.front-header {
+    background: var(--rs-surface);
+    border-bottom: 1px solid #f7e1eb;
+    box-shadow: 0 4px 18px rgba(8, 38, 83, 0.05);
+}
+
+.front-navigation a {
+    border-radius: 24px;
+    font-weight: 600;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.front-navigation a:hover,
+.front-navigation a[aria-current="page"] {
+    background: var(--rs-pink);
+    color: #fff !important;
+}
+
+/* Barre latérale harmonisée sur le modèle de l'espace médecin */
+.admin-body .sidebar {
+    background: var(--rs-surface);
+    border-right: 1px solid var(--rs-line);
+    box-shadow: 4px 0 24px rgba(8, 38, 83, 0.05);
+}
+
+.admin-body .sidebar-nav a {
+    border-radius: 12px;
+    color: var(--rs-ink);
+    font-weight: 600;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.admin-body .sidebar-nav a:hover {
+    background: var(--rs-pink-pale);
+    color: var(--rs-pink);
+}
+
+.admin-body .sidebar-nav a[aria-current="page"] {
+    background: var(--rs-pink);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(243, 41, 114, 0.24);
+}
+
+.admin-body .sidebar-section-label {
+    margin: 14px 12px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--rs-muted);
+}
+
+/* Boutons, cartes, tableaux & badges */
+.button,
+.btn {
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.button:hover,
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.button:not(.button-outline):not(.button-secondary):not(.button-soft),
+.btn:not(.btn-outline):not(.btn-secondary) {
+    background: var(--rs-pink);
+    color: #fff;
+    box-shadow: 0 5px 12px rgba(243, 41, 114, 0.2);
+}
+
+.button:not(.button-outline):not(.button-secondary):not(.button-soft):hover,
+.btn:not(.btn-outline):not(.btn-secondary):hover {
+    background: var(--rs-pink-dark);
+    color: #fff;
+}
+
+.button-secondary,
+.btn-secondary {
+    background: var(--rs-mint);
+    color: var(--rs-teal-dark);
+    border-color: transparent;
+}
+
+.card,
+.stat-card,
+.panel,
+.table-card,
+.event-card,
+.sponsor-card {
+    background: var(--rs-surface);
+    border: 1px solid var(--rs-line);
+    border-radius: var(--rs-radius);
+    box-shadow: var(--rs-shadow);
+}
+
+.admin-header h1,
+.page-heading h1 {
+    color: var(--rs-ink);
+    letter-spacing: -0.6px;
+}
+
+.notice {
+    border-radius: 12px;
+    border: 1px solid var(--rs-teal);
+    background: var(--rs-mint);
+    color: var(--rs-teal-dark);
+    font-weight: 600;
+    padding: 12px 16px;
+}
+
+/* Responsive mobile */
+@media (max-width: 960px) {
+    .front-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .front-navigation {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .front-navigation a {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+    .admin-body .sidebar {
+        width: 100%;
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid var(--rs-line);
+    }
+    .admin-body .sidebar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}

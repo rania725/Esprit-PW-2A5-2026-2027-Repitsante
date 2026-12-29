@@ -29,13 +29,13 @@ class DemandeDon
         return $st->fetch() ?: null;
     }
 
-    public function create(array $d, ?string $image): int
+    public function create(array $d, ?string $image, ?int $userId = null): int
     {
         $st = $this->pdo->prepare(
-            'INSERT INTO demande_don (nom, type_sang, quantite, image)
-             VALUES (:nom, :type_sang, :quantite, :image)');
+            'INSERT INTO demande_don (user_id, nom, type_sang, quantite, image)
+             VALUES (:user_id, :nom, :type_sang, :quantite, :image)');
         $st->execute([
-            'nom' => $d['nom'], 'type_sang' => $d['type_sang'],
+            'user_id' => $userId, 'nom' => $d['nom'], 'type_sang' => $d['type_sang'],
             'quantite' => $d['quantite'], 'image' => $image,
         ]);
         return (int)$this->pdo->lastInsertId();

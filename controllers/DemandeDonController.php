@@ -15,9 +15,8 @@ class DemandeDonController
     /** Liste publique anonymisée : les détails personnels restent réservés à l'administration. */
     public function liste(string $typeSang = ''): array
     {
-        // Ne pas filtrer publiquement par groupe sanguin : cela pourrait révéler
-        // l'existence d'une demande en attente ou rejetée.
-        return ['demandes' => $this->model->all()];
+        $filter = in_array($typeSang, DemandeDon::TYPES_SANG, true) ? $typeSang : null;
+        return ['demandes' => $this->model->all('validee', $filter)];
     }
 
     public function creer(array $b, ?array $fichier): array
@@ -32,7 +31,8 @@ class DemandeDonController
         if ($erreurImage) $erreurs['image'] = $erreurImage;
         if ($erreurs) Api::fail('Formulaire invalide.', 422, $erreurs);
 
-        $id = $this->model->create($d, $image);
+        $userId = class_exists('Api') ? Api::userId() : null;
+        $id = $this->model->create($d, $image, $userId);
         return ['message' => 'Merci ! Votre demande sera visible après validation.', 'id' => $id];
     }
 
@@ -46,7 +46,18 @@ class DemandeDonController
 
     public function adminStatut(array $b): array
     {
-        $this->model->setStatut((int)($b['id'] ?? 0), (string)($b['statut'] ?? ''));
+        $id = (int)($b['id'] ?? 0);
+        $statut = (string)($b['statut'] ?? '');
+        $don = $this->model->find($id);
+        $this->model->setStatut($id, $statut);
+        if ($don && !empty($don['user_id']) && class_exists('DonMailer')) {
+            $st = Database::getConnection()->prepare('SELECT email FROM users WHERE id = :id LIMIT 1');
+            $st->execute(['id' => (int) $don['user_id']]);
+            $email = $st->fetchColumn();
+            if (is_string($email) && $email !== '') {
+                DonMailer::notifyDonationStatus($email, (string) $don['nom'], (string) $don['type_sang'], $statut);
+            }
+        }
         return ['message' => 'Statut de la demande mis à jour.'];
     }
 

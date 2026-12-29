@@ -79,6 +79,7 @@ final class AuthController
                         redirect(match ($row['role']) {
                             'admin' => 'admin',
                             'medecin' => 'medical',
+                            'responsable_service' => 'service-space',
                             default => 'dashboard',
                         });
                     }
@@ -372,7 +373,7 @@ final class AuthController
         $sql = 'SELECT ' . self::USER_FIELDS . ' FROM users';
         $parameters = [];
         $roleFilter = requestText($_GET, 'role');
-        if (!in_array($roleFilter, ['', 'user', 'admin', 'medecin'], true)) {
+        if (!in_array($roleFilter, ['', 'user', 'admin', 'medecin', 'responsable_service'], true)) {
             $roleFilter = '';
         }
         $statusFilter = requestText($_GET, 'status');
@@ -613,7 +614,7 @@ final class AuthController
         }
         if ($admin) {
             $values['role'] = requestText($_POST, 'role');
-            if (!in_array($values['role'], ['user', 'admin', 'medecin'], true)) {
+            if (!in_array($values['role'], ['user', 'admin', 'medecin', 'responsable_service'], true)) {
                 $errors['role'] = 'Sélectionne un rôle valide.';
             }
         }

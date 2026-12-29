@@ -8,3 +8,29 @@
 @media(max-width:900px){.header-inner{min-height:85px;padding:10px 20px}.brand{width:230px;height:65px}.main-nav{gap:0}.main-nav a{padding:10px 12px;font-size:14px}.hero-slider{min-height:540px}.home-intro{gap:25px}.admin-sidebar{width:220px}.admin-topbar,.espace-back main,.espace-back .admin-footer{margin-left:220px}.admin-topbar{padding:0 22px}.espace-back main{padding:32px 22px}.admin-brand{height:70px}}
 @media(max-width:650px){.header-inner{min-height:75px}.brand{width:205px;height:58px}.menu-toggle{display:block;border:0;background:var(--pink);color:#fff;border-radius:9px;padding:8px 12px;font-size:19px}.main-nav{display:none;position:absolute;left:0;right:0;top:75px;background:#fff;padding:12px 20px 20px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch}.main-nav.open{display:flex}.main-nav a{padding:12px 15px}.access-tools{justify-content:center;flex-wrap:wrap;padding:0 12px 9px}.access-tools button{font-size:11px}.hero-slider{min-height:570px}.hero-slide{background-image:linear-gradient(90deg,rgba(9,35,73,.91),rgba(11,53,96,.55)),var(--hero-image);background-position:58% center}.hero-content{padding:65px 27px}.hero-content h1,.hero-content h2{font-size:39px}.hero-content p{font-size:17px}.trust-strip{grid-template-columns:1fr;padding:18px 25px;gap:12px}.trust-strip div{border:0;border-bottom:1px solid var(--line);padding:7px}.trust-strip div:last-child{border:0}.home-intro{grid-template-columns:1fr;gap:15px}.section-wrap{padding:52px 22px}.service-grid{grid-template-columns:1fr}.service-card img{height:190px}.section-heading,.barre-titre,.dashboard-heading{align-items:flex-start;flex-direction:column}.cta-band{padding:42px 24px;align-items:flex-start;flex-direction:column}.footer-inner{grid-template-columns:1fr;gap:12px}.footer-inner nav,.footer-inner small{grid-column:auto}.espace-front:not(.home-page) main{padding:35px 18px 60px}.don{align-items:flex-start;flex-direction:column}.admin-sidebar{position:relative;width:100%;height:auto;padding:12px}.admin-brand{height:55px;width:180px}.sidebar-caption,.sidebar-bottom{display:none}.admin-sidebar nav{display:flex;overflow:auto;margin-top:10px}.admin-sidebar nav a{white-space:nowrap;padding:9px 11px;font-size:12px}.admin-topbar{margin-left:0;height:65px;padding:0 16px}.admin-top-actions>a{display:none}.admin-top-actions button{padding:4px 7px}.espace-back main{margin-left:0;padding:27px 16px 55px}.espace-back .admin-footer{margin-left:0;padding:15px}.stats-grid{grid-template-columns:1fr}.espace-back form{padding:18px}.admin-topbar strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}[hidden]{display:none!important}
+
+/* === Harmonisation visuelle Répit Santé (référence : Espace Médecin) === */
+:root {
+    --ink: #082653;
+    --muted: #69758b;
+    --teal: #00aeb6;
+    --teal-dark: #078b96;
+    --mint: #e1fbfc;
+    --pink: #f32972;
+    --pink-dark: #dc1f62;
+    --pink-pale: #fff0f7;
+    --line: #f5c9dd;
+    --surface: #ffffff;
+    --background: #fff1f7;
+    --primary: #f32972;
+    --primary-dark: #dc1f62;
+    --secondary: #00aeb6;
+    --shadow: 0 10px 24px rgba(211, 37, 105, 0.11);
+}
+body { background-color: #fff1f7; color: #082653; font-family: "Segoe UI", Arial, sans-serif; }
+.btn-primary, button[type="submit"]:not(.btn-outline):not(.link-button):not(.workspace-logout):not(.toast-dismiss) {
+    background-color: #f32972; border-color: #f32972; color: #fff;
+}
+.btn-primary:hover, button[type="submit"]:not(.btn-outline):not(.link-button):not(.workspace-logout):not(.toast-dismiss):hover {
+    background-color: #dc1f62; border-color: #dc1f62;
+}

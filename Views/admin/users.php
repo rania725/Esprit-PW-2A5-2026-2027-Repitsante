@@ -25,6 +25,7 @@
             <option value="user"<?= $roleFilter === 'user' ? ' selected' : '' ?>>Utilisateur</option>
             <option value="admin"<?= $roleFilter === 'admin' ? ' selected' : '' ?>>Administrateur</option>
             <option value="medecin"<?= $roleFilter === 'medecin' ? ' selected' : '' ?>>Médecin</option>
+            <option value="responsable_service"<?= $roleFilter === 'responsable_service' ? ' selected' : '' ?>>Responsable de service</option>
         </select>
         <label for="status-filter">Statut</label>
         <select id="status-filter" name="status"<?= $blockedOnly ? ' disabled' : '' ?>>

@@ -1,3 +1,14 @@
-.vscode/
 .env
-/sauvegarde-20261229130555/
+.env.*
+!.env.example
+/vendor/
+/uploads/profile/*
+!/uploads/profile/.htaccess
+/uploads/dons/*
+!/uploads/dons/.gitkeep
+/uploads/rdv/*
+/storage/voice/*
+!/storage/voice/.htaccess
+*.log
+.DS_Store
+Thumbs.db
