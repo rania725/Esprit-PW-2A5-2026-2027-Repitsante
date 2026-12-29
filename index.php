@@ -1,77 +1,346 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/models/Evenement.php';
-require_once __DIR__ . '/models/Sponsor.php';
-require_once __DIR__ . '/controllers/EvenementController.php';
-require_once __DIR__ . '/controllers/SponsorController.php';
+if (getenv('REPIT_DB_NAME') === false || getenv('REPIT_DB_NAME') === '') {
+    putenv('REPIT_DB_NAME=repit_sante_integration_v1_test');
+}
 
-$pdo = Database::connect();
-$eventController = new EvenementController($pdo);
-$sponsorController = new SponsorController($pdo);
-$page = isset($_GET['page']) ? (string) $_GET['page'] : 'home';
+require_once __DIR__ . '/config/http.php';
+require_once __DIR__ . '/config/mailer.php';
+require_once __DIR__ . '/config/sms.php';
+startSession();
 
-switch ($page) {
-    case 'home':
-        $eventController->home();
-        break;
-    case 'admin_dashboard':
-        $eventController->dashboard();
-        break;
-    case 'public_events':
-        $eventController->publicIndex();
-        break;
-    case 'public_sponsors':
-        $sponsorController->index(true);
-        break;
-    case 'public_event_show':
-        $eventController->publicShow();
-        break;
-    case 'events':
-        $eventController->index();
-        break;
-    case 'event_show':
-        $eventController->show();
-        break;
-    case 'event_create':
-        $eventController->form();
-        break;
-    case 'event_edit':
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-        if (!$id || $id < 1) {
-            http_response_code(400);
-            exit('Identifiant invalide.');
-        }
-        $eventController->form($id);
-        break;
-    case 'event_delete':
-        $eventController->delete();
-        break;
-    case 'event_unlink_sponsor':
-        $eventController->unlinkSponsor();
-        break;
-    case 'sponsors':
-        $sponsorController->index();
-        break;
-    case 'sponsor_show':
-        $sponsorController->show();
-        break;
-    case 'sponsor_create':
-        $sponsorController->form();
-        break;
-    case 'sponsor_edit':
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-        if (!$id || $id < 1) {
-            http_response_code(400);
-            exit('Identifiant invalide.');
-        }
-        $sponsorController->form($id);
-        break;
-    case 'sponsor_delete':
-        $sponsorController->delete();
-        break;
-    default:
-        http_response_code(404);
-        echo 'Page introuvable.';
+header('Cache-Control: no-store, private');
+header('Pragma: no-cache');
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+
+require_once __DIR__ . '/config/Database.php';
+require_once __DIR__ . '/Models/UserModel.php';
+require_once __DIR__ . '/Models/MessagingModel.php';
+require_once __DIR__ . '/Models/PasswordResetModel.php';
+require_once __DIR__ . '/Controller/AuthController.php';
+require_once __DIR__ . '/Controller/DashboardController.php';
+require_once __DIR__ . '/Controller/MessagingController.php';
+require_once __DIR__ . '/Controller/PasswordResetController.php';
+
+require_once __DIR__ . '/Modules/Appointments/repitsante/config/services.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Models/CreneauModel.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Models/MedecinModel.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Models/RendezVousModel.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Controller/CreneauController.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Controller/MedecinController.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Controller/RendezVousController.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Controller/HomeController.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Controller/CalendrierController.php';
+require_once __DIR__ . '/Modules/Appointments/repitsante/Controller/ChatbotController.php';
+
+require_once __DIR__ . '/Modules/Medical/models/FicheMedicale.php';
+require_once __DIR__ . '/Modules/Medical/models/Ordonnance.php';
+require_once __DIR__ . '/Modules/Medical/models/MedicalRecord.php';
+require_once __DIR__ . '/Modules/Medical/config/PdfDownload.php';
+require_once __DIR__ . '/Modules/Medical/controllers/FicheMedicaleController.php';
+require_once __DIR__ . '/Modules/Medical/controllers/OrdonnanceController.php';
+
+if (isPost()) {
+    requireCsrf();
+}
+
+$action = requestText($_GET, 'action');
+if ($action === '') {
+    $action = 'home';
+}
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+$auth = new AuthController();
+$dashboard = new DashboardController();
+$messaging = new MessagingController($auth);
+$passwordReset = new PasswordResetController();
+$medicalRecords = new FicheMedicaleController();
+$prescriptions = new OrdonnanceController();
+
+try {
+    switch ($action) {
+        case 'home':
+            $auth->home();
+            break;
+        case 'register':
+            $auth->register($method);
+            break;
+        case 'login':
+            $auth->login($method);
+            break;
+        case 'logout':
+            requireMethod('POST');
+            $auth->logout();
+            break;
+        case 'dashboard':
+            $auth->dashboard($method);
+            break;
+        case 'profile-edit':
+            $auth->editProfile($method);
+            break;
+        case 'password-change':
+            $auth->changePassword($method);
+            break;
+        case 'profile-photo':
+            requireMethod('GET');
+            $auth->profilePhoto();
+            break;
+        case 'admin':
+        case 'admin_dashboard':
+            $dashboard->show(AuthController::requireRole('admin'));
+            break;
+        case 'admin-profile':
+            $auth->adminProfile();
+            break;
+        case 'admin-settings':
+            $auth->adminSettings();
+            break;
+        case 'users':
+            $auth->users();
+            break;
+        case 'blocked-users':
+            $auth->users(true);
+            break;
+        case 'user-details':
+            $auth->userDetails();
+            break;
+        case 'user-create':
+            $auth->saveUser($method, false);
+            break;
+        case 'user-edit':
+            $auth->saveUser($method, true);
+            break;
+        case 'user-delete':
+            $auth->deleteUser($method);
+            break;
+        case 'user-block':
+            requireMethod('POST');
+            $auth->setUserBlocked(true);
+            break;
+        case 'user-unblock':
+            requireMethod('POST');
+            $auth->setUserBlocked(false);
+            break;
+        case 'statistics':
+            $dashboard->statistics(AuthController::requireRole('admin'));
+            break;
+        case 'medical':
+            require_role('doctor');
+            render('BackOffice/dashboard', [
+                'recordTotal' => $medicalRecords->statistics()['total'],
+                'prescriptionTotal' => $prescriptions->countAll(),
+            ], 'back');
+            break;
+        case 'medical-statistics':
+            require_role('doctor');
+            render('BackOffice/statistics', [
+                'recordStats' => $medicalRecords->statistics(),
+                'prescriptionTotal' => $prescriptions->countAll(),
+                'monthly' => $prescriptions->statisticsByMonth(),
+            ], 'back');
+            break;
+
+        case 'messages':
+            $messaging->inbox();
+            break;
+        case 'message-new':
+            $messaging->newMessage($method);
+            break;
+        case 'conversation':
+            $messaging->conversation();
+            break;
+        case 'message-send':
+            requireMethod('POST');
+            $messaging->sendMessage();
+            break;
+        case 'password-forgot':
+            $passwordReset->requestCode($method);
+            break;
+        case 'password-code':
+            $passwordReset->verifyCode($method);
+            break;
+        case 'password-new':
+            $passwordReset->setNewPassword($method);
+            break;
+
+        case 'accueil':
+            (new HomeController())->accueil();
+            break;
+        case 'mes_rdv':
+            (new RendezVousController())->frontList();
+            break;
+        case 'rdv_new':
+            (new RendezVousController())->frontNew();
+            break;
+        case 'rdv_edit':
+            (new RendezVousController())->frontEdit();
+            break;
+        case 'rdv_cancel':
+            requireMethod('POST');
+            (new RendezVousController())->frontCancel();
+            break;
+        case 'rdv_attachment':
+            requireMethod('GET');
+            (new RendezVousController())->downloadAttachment();
+            break;
+        case 'calendrier':
+            (new CalendrierController())->index();
+            break;
+        case 'chatbot':
+            requireMethod('POST');
+            (new ChatbotController())->handle();
+            break;
+        case 'admin_planning':
+            (new HomeController())->dashboard();
+            break;
+        case 'admin_creneaux':
+            (new CreneauController())->adminIndex();
+            break;
+        case 'admin_creneau_new':
+            (new CreneauController())->adminForm(false);
+            break;
+        case 'admin_creneau_edit':
+            (new CreneauController())->adminForm(true);
+            break;
+        case 'admin_creneau_delete':
+            requireMethod('POST');
+            (new CreneauController())->adminDelete();
+            break;
+        case 'admin_medecins':
+            (new MedecinController())->adminIndex();
+            break;
+        case 'admin_medecin_new':
+            (new MedecinController())->adminForm(false);
+            break;
+        case 'admin_medecin_edit':
+            (new MedecinController())->adminForm(true);
+            break;
+        case 'admin_medecin_delete':
+            requireMethod('POST');
+            (new MedecinController())->adminDelete();
+            break;
+        case 'admin_rdv':
+            (new RendezVousController())->adminIndex();
+            break;
+        case 'admin_rdv_new':
+            (new RendezVousController())->adminNew();
+            break;
+        case 'admin_rdv_edit':
+            (new RendezVousController())->adminEdit();
+            break;
+        case 'admin_rdv_delete':
+            requireMethod('POST');
+            (new RendezVousController())->adminDelete();
+            break;
+
+        case 'my-record':
+            $medicalRecords->myRecord();
+            break;
+        case 'my-record-detail':
+            require_role('patient');
+            $record = $medicalRecords->getFicheMedicaleByUserId(AuthController::userId());
+            if (!$record) {
+                http_response_code(404);
+                render('shared/not_found', ['message' => 'Aucune fiche médicale n’est associée à ce compte.']);
+                break;
+            }
+            $medicalRecords->show((int) $record['id_fiche'], true);
+            break;
+        case 'my-prescriptions':
+            $prescriptions->myOrdonnances();
+            break;
+        case 'my-prescription-detail':
+            $prescriptions->show((int) ($_GET['id'] ?? 0), true);
+            break;
+        case 'download-prescription':
+            requireMethod('GET');
+            $prescriptions->download((int) ($_GET['id'] ?? 0));
+            break;
+        case 'records':
+            $medicalRecords->index();
+            break;
+        case 'record-detail':
+            $medicalRecords->show((int) ($_GET['id'] ?? 0));
+            break;
+        case 'record-create':
+            $medicalRecords->form();
+            break;
+        case 'record-edit':
+            $medicalRecords->form((int) ($_GET['id'] ?? 0));
+            break;
+        case 'record-save':
+            requireMethod('POST');
+            $medicalRecords->save();
+            break;
+        case 'record-update':
+            requireMethod('POST');
+            $medicalRecords->save((int) ($_GET['id'] ?? 0));
+            break;
+        case 'record-delete':
+            requireMethod('POST');
+            $medicalRecords->delete();
+            break;
+        case 'download-record':
+            requireMethod('GET');
+            $medicalRecords->downloadPdf((int) ($_GET['id'] ?? 0));
+            break;
+        case 'prescriptions':
+            $prescriptions->index();
+            break;
+        case 'prescription-detail':
+            $prescriptions->show((int) ($_GET['id'] ?? 0));
+            break;
+        case 'prescription-create':
+            $prescriptions->form();
+            break;
+        case 'prescription-edit':
+            $prescriptions->form((int) ($_GET['id'] ?? 0));
+            break;
+        case 'prescription-save':
+            requireMethod('POST');
+            $prescriptions->save();
+            break;
+        case 'prescription-update':
+            requireMethod('POST');
+            $prescriptions->save((int) ($_GET['id'] ?? 0));
+            break;
+        case 'prescription-delete':
+            requireMethod('POST');
+            $prescriptions->delete();
+            break;
+        case 'download-doctor-prescription':
+            requireMethod('GET');
+            $prescriptions->downloadForDoctor((int) ($_GET['id'] ?? 0));
+            break;
+        case 'medicine-search':
+            requireMethod('GET');
+            require_role('doctor');
+            header('Cache-Control: no-store');
+            $prescriptions->searchMedicines();
+            break;
+        case 'generate-summary':
+            requireMethod('POST');
+            $medicalRecords->generateSummary();
+            break;
+        case 'validate-summary':
+            requireMethod('POST');
+            $medicalRecords->validateSummary();
+            break;
+        case 'ask-gemini':
+            requireMethod('POST');
+            $medicalRecords->askGemini();
+            break;
+        case 'clear-gemini-chat':
+            requireMethod('POST');
+            $medicalRecords->clearGeminiChat();
+            break;
+        default:
+            errorPage(404, 'La page demandée est introuvable.');
+    }
+} catch (PDOException $exception) {
+    error_log('Integration v1 database error: ' . $exception->getMessage());
+    errorPage(503, 'La base de données est temporairement indisponible.');
 }

@@ -59,6 +59,7 @@ final class DashboardController
         $total = max(1, (int) $stats['total']);
         $distribution = [
             ['Administrateurs', (int) $stats['administrators'], 'pink'],
+            ['Médecins', (int) $stats['medecins'], 'amber'],
             ['Utilisateurs', (int) $stats['users'], 'teal'],
         ];
         $section = 'statistics';

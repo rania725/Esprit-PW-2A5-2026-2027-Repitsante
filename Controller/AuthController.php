@@ -76,7 +76,11 @@ final class AuthController
                             'role' => $row['role'],
                             'last_activity' => time(),
                         ];
-                        redirect($row['role'] === 'admin' ? 'admin' : 'dashboard');
+                        redirect(match ($row['role']) {
+                            'admin' => 'admin',
+                            'medecin' => 'medical',
+                            default => 'dashboard',
+                        });
                     }
                 } else {
                     $errors['password'] = 'Adresse e-mail ou mot de passe incorrect.';
@@ -280,9 +284,32 @@ final class AuthController
         return $user;
     }
 
-    public function requireAuth(): UserModel
+    public static function isAuthenticated(): bool
     {
-        $user = $this->currentUser();
+        return filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false;
+    }
+
+    public static function userId(): int
+    {
+        $id = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return $id === false ? 0 : (int) $id;
+    }
+
+    public static function csrfToken(): string
+    {
+        return csrfToken();
+    }
+
+    public static function checkCsrf(?string $token): bool
+    {
+        $expected = $_SESSION['csrf_token'] ?? null;
+        return is_string($token) && is_string($expected) && hash_equals($expected, $token);
+    }
+
+    public static function requireAuth(): UserModel
+    {
+        $controller = new self();
+        $user = $controller->currentUser();
         if ($user === null) {
             if (!isset($_SESSION['flash'])) {
                 flash('Connecte-toi pour accéder à cette page.');
@@ -292,20 +319,31 @@ final class AuthController
         return $user;
     }
 
-    public function requireRole(string $role): UserModel
+    public static function requireRole(string $role): UserModel
     {
-        $user = $this->requireAuth();
+        $user = self::requireAuth();
         if ($_SESSION['role'] !== $role) {
-            errorPage(403, 'Cette page est réservée aux administrateurs.');
+            errorPage(403, 'Cette page n’est pas accessible avec ce rôle.');
         }
         return $user;
+    }
+
+    public function listPatients(): array
+    {
+        return Database::getConnection()
+            ->query("SELECT id, username, email FROM users WHERE role = 'user' ORDER BY username")
+            ->fetchAll();
     }
 
     private function redirectIfSignedIn(): void
     {
         $account = $this->currentUser();
         if ($account !== null) {
-            redirect($account->getRole() === 'admin' ? 'admin' : 'dashboard');
+            redirect(match ($account->getRole()) {
+                'admin' => 'admin',
+                'medecin' => 'medical',
+                default => 'dashboard',
+            });
         }
     }
 
@@ -334,7 +372,7 @@ final class AuthController
         $sql = 'SELECT ' . self::USER_FIELDS . ' FROM users';
         $parameters = [];
         $roleFilter = requestText($_GET, 'role');
-        if (!in_array($roleFilter, ['', 'user', 'admin'], true)) {
+        if (!in_array($roleFilter, ['', 'user', 'admin', 'medecin'], true)) {
             $roleFilter = '';
         }
         $statusFilter = requestText($_GET, 'status');
@@ -575,7 +613,7 @@ final class AuthController
         }
         if ($admin) {
             $values['role'] = requestText($_POST, 'role');
-            if (!in_array($values['role'], ['user', 'admin'], true)) {
+            if (!in_array($values['role'], ['user', 'admin', 'medecin'], true)) {
                 $errors['role'] = 'Sélectionne un rôle valide.';
             }
         }

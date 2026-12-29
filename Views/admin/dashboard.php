@@ -14,6 +14,7 @@
     </div>
     <div class="role-summary">
         <p><span>Administrateurs</span><strong><?= e((string) $stats['administrators']) ?></strong></p>
+        <p><span>Médecins</span><strong><?= e((string) $stats['medecins']) ?></strong></p>
         <p><span>Utilisateurs</span><strong><?= e((string) $stats['users']) ?></strong></p>
     </div>
 </section>

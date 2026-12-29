@@ -11,6 +11,7 @@
             <select name="role" id="role" required<?= isset($errors['role']) ? ' aria-invalid="true" aria-describedby="role-error"' : '' ?>>
                 <option value="user"<?= $values['role'] === 'user' ? ' selected' : '' ?>>Utilisateur</option>
                 <option value="admin"<?= $values['role'] === 'admin' ? ' selected' : '' ?>>Administrateur</option>
+                <option value="medecin"<?= $values['role'] === 'medecin' ? ' selected' : '' ?>>Médecin</option>
             </select>
         <?php endif; ?>
         <?php if (isset($errors['role'])): ?><p class="field-error" id="role-error"><?= e($errors['role']) ?></p><?php endif; ?>

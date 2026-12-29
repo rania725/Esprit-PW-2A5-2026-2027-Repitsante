@@ -12,7 +12,11 @@
             <p class="home-hero-description">Répit Santé aide à regrouper les analyses, les examens et les consultations quand un patient doit se déplacer jusqu’à Tunis.</p>
             <div class="button-row home-hero-actions">
                 <?php if (isset($account)): ?>
-                    <a class="button" href="<?= e(url($account->getRole() === 'admin' ? 'admin' : 'dashboard')) ?>">Accéder à mon espace</a>
+                    <a class="button" href="<?= e(url(match ($account->getRole()) {
+                        'admin' => 'admin',
+                        'medecin' => 'medical',
+                        default => 'dashboard',
+                    })) ?>">Accéder à mon espace</a>
                 <?php else: ?>
                     <a class="button" href="<?= e(url('login')) ?>">Accéder à mon espace</a>
                     <a class="button button-outline" href="<?= e(url('register')) ?>">Créer un compte</a>

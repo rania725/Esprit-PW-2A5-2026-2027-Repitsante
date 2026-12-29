@@ -7,9 +7,19 @@
     <?php
     $stylePath = __DIR__ . '/../assets/css/style.css';
     $validationScriptPath = __DIR__ . '/../assets/js/validation.js';
+    $medicalScriptPath = __DIR__ . '/../../Modules/Medical/views/assets/js/app.js';
     ?>
     <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/style.css') . '?v=' . filemtime($stylePath)) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('Modules/Integration/assets/css/modules.css')) ?>">
+<?php if ($moduleAssets !== 'appointments'): ?>
     <script src="<?= e(assetUrl('Views/assets/js/validation.js') . '?v=' . filemtime($validationScriptPath)) ?>" defer></script>
+    <?php endif; ?>
+    <?php if (($moduleAssets ?? '') === 'appointments'): ?>
+        <link rel="stylesheet" href="<?= e(assetUrl('Modules/Appointments/repitsante/assets/css/style.css') . '?v=' . filemtime(__DIR__ . '/../../Modules/Appointments/repitsante/assets/css/style.css')) ?>">
+        <script src="<?= e(assetUrl('Modules/Appointments/repitsante/assets/js/validation.js')) ?>" defer></script>
+    <?php elseif (($moduleAssets ?? '') === 'medical'): ?>
+        <script src="<?= e(assetUrl('Modules/Medical/views/assets/js/app.js') . '?v=' . filemtime($medicalScriptPath)) ?>" defer></script>
+    <?php endif; ?>
     <?php if (($section ?? '') === 'messages'): ?>
         <link rel="stylesheet" href="<?= e(assetUrl('Views/assets/css/messaging.css')) ?>">
     <?php endif; ?>
@@ -42,8 +52,16 @@
                 <a href="<?= e(url('messages')) ?>"<?= ($section ?? '') === 'messages' ? ' aria-current="page"' : '' ?>>Messages</a>
                 <span class="front-nav-disabled" aria-disabled="true">Notifications</span>
                 <a href="<?= e(url('dashboard')) ?>"<?= ($section ?? '') === 'profile' ? ' aria-current="page"' : '' ?>>Mon profil</a>
+                <?php if ($account->getRole() === 'user'): ?>
+                    <a href="<?= e(url('accueil')) ?>"<?= ($section ?? '') === 'appointments' ? ' aria-current="page"' : '' ?>>Rendez-vous</a>
+                    <a href="<?= e(url('my-record')) ?>"<?= ($section ?? '') === 'medical' ? ' aria-current="page"' : '' ?>>Ma fiche médicale</a>
+                    <a href="<?= e(url('my-prescriptions')) ?>">Mes ordonnances</a>
+                <?php endif; ?>
                 <?php if ($account->getRole() === 'admin'): ?>
                     <a href="<?= e(url('admin')) ?>">Back Office</a>
+                <?php endif; ?>
+                <?php if ($account->getRole() === 'medecin'): ?>
+                    <a href="<?= e(url('medical')) ?>">Espace médical</a>
                 <?php endif; ?>
                 <form class="inline-form" method="post" action="<?= e(url('logout')) ?>">
                     <?php require __DIR__ . '/csrf.php'; ?>
@@ -58,6 +76,15 @@
     <main class="front-main<?= ($section ?? '') === 'home' ? ' home-main' : '' ?>">
         <?php if ($message !== null): ?>
             <p class="notice" role="status"><?= e($message) ?></p>
+        <?php endif; ?>
+        <?php if ($moduleAssets === 'appointments' && ($account ?? null)?->getRole() === 'user'): ?>
+            <nav class="module-appointments" aria-label="Rendez-vous">
+                <div class="actions">
+                    <?php foreach (['accueil' => 'Créneaux disponibles', 'mes_rdv' => 'Mes rendez-vous', 'calendrier' => 'Calendrier'] as $route => $label): ?>
+                        <a class="btn btn-sm<?= requestText($_GET, 'action') === $route ? '' : ' btn-outline' ?>" href="<?= e(url($route)) ?>"><?= e($label) ?></a>
+                    <?php endforeach; ?>
+                </div>
+            </nav>
         <?php endif; ?>
         <?= $content ?>
     </main>
@@ -75,6 +102,24 @@
             </nav>
             <p>© <?= date('Y') ?> Répit Santé · Photographies Pexels et Unsplash</p>
         </footer>
+    <?php endif; ?>
+    <?php if (isset($account)): ?>
+        <button type="button" id="chat-btn" aria-label="Ouvrir l’assistant">💬</button>
+        <div id="chat-box" data-csrf="<?= e(csrfToken()) ?>" data-url="<?= e(url('chatbot')) ?>" role="dialog" aria-label="Assistant Répit Santé">
+            <div class="chat-head">Assistant Répit Santé</div>
+            <div class="chat-log" id="chat-log"></div>
+            <div class="chat-sug" id="chat-sug">
+                <button type="button">Créneaux libres</button>
+                <button type="button">Médecins</button>
+                <button type="button">Comment réserver ?</button>
+                <button type="button">Horaires</button>
+            </div>
+            <form class="chat-form" id="chat-form" autocomplete="off">
+                <input type="text" id="chat-input" maxlength="200" placeholder="Votre question…">
+                <button type="submit">Envoyer</button>
+            </form>
+        </div>
+        <script src="<?= e(assetUrl('Modules/Appointments/repitsante/assets/js/chatbot.js')) ?>" defer></script>
     <?php endif; ?>
 </body>
 </html>
