@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Article | Répit Santé</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/common.js?v=2" defer></script>
+  <script src="../js/admin-session.js" defer></script>
+  <script src="../js/admin-article-form.js" defer></script>
+</head>
+<body class="espace-back" data-api="../api.php">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<div class="admin-shell">
+<aside class="admin-sidebar">
+  <a class="admin-brand" href="index.html" aria-label="Répit Santé, tableau de bord"><img src="../assets/logo-wordmark.png" alt="Répit Santé"></a>
+  <p class="admin-label">Espace administration</p>
+  <nav class="admin-nav" aria-label="Navigation administration">
+    <a href="index.html"><span class="nav-symbol" aria-hidden="true">▦</span>Tableau de bord</a>
+    <a href="index.html#articles"><span class="nav-symbol" aria-hidden="true">▤</span>Articles</a>
+    <a href="commentaires.html"><span class="nav-symbol" aria-hidden="true">▣</span>Commentaires</a>
+    <a href="article-form.html" aria-current="page"><span class="nav-symbol" aria-hidden="true">＋</span>Nouvel article</a>
+  </nav>
+  <div class="admin-sidebar-bottom"><a href="../index.html">← Voir le site</a></div>
+</aside>
+<div class="admin-main">
+<header class="admin-topbar"><strong>Répit Santé <span aria-hidden="true">/</span> Articles</strong><a class="bouton bouton-sec" href="../index.html">Voir le site</a><div class="admin-session"><span id="admin-user" aria-live="polite">Chargement du compte…</span><button id="admin-logout" type="button" class="bouton bouton-sec">Se déconnecter</button></div></header>
+<main id="contenu" class="admin-content" data-lisible>
+<p id="message" class="message" role="status" hidden></p>
+
+<h1 id="titre-page">Nouvel article</h1>
+<p class="admin-subtitle">Rédigez un contenu et choisissez son statut de publication.</p>
+<form id="form-article" novalidate>
+  <div class="champ">
+    <label for="titre">Titre</label>
+    <input id="titre" name="titre" type="text" data-min="5" data-max="150"
+           data-nom="Le titre" aria-describedby="err-titre" required>
+    <span class="erreur" id="err-titre" role="alert"></span>
+  </div>
+  <div class="champ">
+    <label for="categorie">Catégorie</label>
+    <select id="categorie" name="categorie" data-nom="La catégorie" aria-describedby="err-categorie" required>
+      <option value="">Choisir une catégorie</option>
+    </select>
+    <span class="erreur" id="err-categorie" role="alert"></span>
+  </div>
+  <div class="champ">
+    <label for="contenu">Contenu</label>
+    <textarea id="contenu" name="contenu" rows="10" data-min="1"
+              data-nom="Le contenu" aria-describedby="err-contenu" required></textarea>
+    <span class="aide">Pour publier, le contenu doit faire au moins 50 caractères.</span>
+    <span class="erreur" id="err-contenu" role="alert"></span>
+  </div>
+  <div class="champ">
+    <label for="statut">Statut</label>
+    <select id="statut" name="statut" aria-describedby="err-statut">
+      <option value="brouillon">Brouillon</option>
+      <option value="publie">Publié</option>
+    </select>
+    <span class="erreur" id="err-statut" role="alert"></span>
+  </div>
+  <div class="actions">
+    <button class="bouton">Enregistrer l’article</button>
+    <a class="bouton bouton-sec" href="index.html">Annuler</a>
+  </div>
+</form>
+</main>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Article | Répit Santé</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/common.js?v=2" defer></script>
+  <script src="../js/recaptcha-config.js" defer></script>
+  <script src="../js/recaptcha.js" defer></script>
+  <script src="../js/front-article.js" defer></script>
+</head>
+<body class="espace-front" data-api="../api.php">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Répit Santé, accueil"><img src="../assets/logo-wordmark.png" alt="Répit Santé"></a>
+  <nav class="site-nav" aria-label="Navigation principale"><a href="../index.html">Accueil</a><a href="../commentaires.html">Commentaires</a><a href="../articles.html">Articles</a></nav>
+</header>
+
+<main id="contenu" class="conteneur page-content article-page" data-lisible>
+<p id="message" class="message" role="status" hidden></p>
+
+<p><a href="../articles.html">Retour aux articles</a></p>
+
+<article id="article"><p class="vide">Chargement…</p></article>
+
+<section id="commentaires" aria-labelledby="titre-commentaires"></section>
+
+<section id="commenter" class="commentaire" aria-labelledby="titre-form" hidden>
+  <h2 id="titre-form">Écrire un commentaire</h2>
+  <form id="form-commentaire" data-recaptcha-form novalidate>
+    <div class="champ">
+      <label for="auteur">Votre prénom ou pseudo</label>
+      <input id="auteur" name="auteur" type="text" data-min="2" data-max="80"
+             data-nom="Le nom" aria-describedby="err-auteur" required>
+      <span class="erreur" id="err-auteur" role="alert"></span>
+    </div>
+    <div class="champ">
+      <label for="contenu">Votre commentaire</label>
+      <textarea id="contenu" name="contenu" rows="5" data-min="10" data-max="500"
+                data-nom="Le commentaire" aria-describedby="err-contenu compteur-contenu"
+                placeholder="Écrivez votre commentaire ici…" required></textarea>
+      <span class="aide" id="compteur-contenu">0 / 500 caractères</span>
+      <span class="erreur" id="err-contenu" role="alert"></span>
+    </div>
+    <div class="recaptcha-zone"><div data-recaptcha-widget></div><span class="erreur" id="err-comment-recaptcha" data-champ="recaptcha" role="alert"></span></div>
+    <button class="bouton">Publier le commentaire</button>
+  </form>
+</section>
+
+</main>
+<footer class="site-footer"><div class="footer-inner"><p>Répit Santé · Un parcours médical coordonné, moins de déplacements.</p><small>Les informations de ce site ne remplacent pas l’avis d’un professionnel de santé.</small></div>
+</footer>
+</body>
+</html>
