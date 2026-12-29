@@ -93,29 +93,37 @@ Application web complète **Répit Santé**, intégrant l'ensemble des modules M
 
 ## 7. Git et préservation de l'historique
 
-- Dépôt cloné depuis `https://github.com/rania725/Esprit-PW-2A5-2026-2027-Repitsante.git`.
+- Dépôt distant : `https://github.com/rania725/Esprit-PW-2A5-2026-2027-Repitsante.git`.
 - **Aucune branche originale modifiée, aucun push ni merge sur `main`.**
-- Branche dédiée : **`integration-finale`**.
-- Les commits, auteurs et e-mails originaux de **tous les membres** (`rania725`, `medaziz` / `Med Aziz`, `sarra-amri`, `gharianiahmed117`, `Yassmine-Madani`, `Amani.H`) sont intégralement préservés dans l'historique (`git log --graph --all`).
-- **Sécurité** : le fichier `.env` présent dans la branche distante `origin/medazizabdelleoui` a été **exclu** de `integration-finale` et ajouté à `.gitignore`. Il est fortement recommandé de renouveler les identifiants SMTP/API qui y figuraient.
+- Branche finale locale : **`integration-finale-v2`** (sauvegarde : `backup/integration-finale-20261230-003639`).
+- Les **10 branches distantes** (`main`, `integration-v1`, `integration`, `sauvegarde-integration-phase1`, `medazizabdelleoui`, `sarra`, `Ahmed-Ghariani`, `sponsor/evenement`, `creneau-rendezvous-new-version`, `fiche-medicale-ordonnance-v2`) ont été vérifiées avec `git ls-remote`, `git fetch --all` et `git merge-base --is-ancestor` : **100 % sont des ancêtres directs de `integration-finale-v2`** (aucun nouveau commit manquant).
+- Les **38 commits originaux** (auteurs, e-mails et dates) sont intégralement préservés dans l'historique (`git log --graph --oneline --decorate --all` et `git shortlog -sne HEAD`).
+- **Sécurité avant publication GitHub** :
+  - `HEAD` (`integration-finale-v2`) ne contient **aucun secret** (`.env` et `*.ini` exclus via `.gitignore`).
+  - **Alerte historique Git** : le commit historique `2fed1c8` (`origin/main` & `origin/medazizabdelleoui`, auteur `medaziz`, `2026-12-29`) contient un fichier `.env` exposant 9 variables non vides (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `ADMIN_EMAIL`, `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`). Aucune clé Gemini `AIza` n'est présente. **Renouvelez impérativement le mot de passe SMTP et les clés reCAPTCHA avant toute publication publique**, et stockez les nouvelles valeurs uniquement dans `C:\xampp\repit-private\Projet-Final.ini` (hors dépôt Git).
 
 ---
 
 ## 8. Résultats des tests sous XAMPP
 
-- **Vérification syntaxique PHP** : **153 / 153** fichiers PHP sans erreur (`php -l`), **0 BOM UTF-8**.
-- **Base de données `repit_sante_final`** : **25 / 25** tables créées avec intégrité référentielle et données de démonstration.
+- **Base de données `repit_sante_final`** : **25 / 25 tables** alignées avec `SQL/repit_sante_final.sql` (incluant la migration non destructive `reclamation.date_creation`, `reponse.date_reponse` et `reponse.lu`).
 - **Dépendances** : `Dompdf` (`v3.1.6`) et `PHPMailer` (`v7.5.2`) chargées et vérifiées.
-- **Suite de tests HTTP / RBAC / API en direct sur `http://127.0.0.1/Projet-Final/`** : **66 / 66 vérifications réussies (100 %)** :
-  - Pages publiques (Accueil, Connexion, Inscription, Événements, Sponsors, Articles, Dons, Compte, Activités, Admin comptes).
-  - API JSON (CSRF, articles, catégories, dons, options, captcha puzzle, chatbot persistant, blocage 401 admin non connecté).
-  - Espace **Admin** (dashboard, users, stats, planning, créneaux, médecins, RDV, calendrier, coordination médicale, Sponsors/Événements BO, Activités/Réclamations BO, API admin).
-  - Espace **Médecin** (dashboard médical, fiches, ordonnances, stats médicales, **export PDF fiche & ordonnance HTTP 200**, blocage 403 admin & sponsors).
-  - Espace **Responsable de service** (Réclamations & Activités BO, blocage 403 admin, users, médical et sponsors).
-  - Espace **Patient / Utilisateur** (profil, RDV, calendrier, ma fiche, mes ordonnances, messages, réclamations, API propres dons, blocage 403 admin/médical/BO sarra).
+- **Correctifs fonctionnels et visuels récents** :
+  - Sidebar permanente sur tous les espaces connectés (`Views/shared/sidebar-shell.php`) et suppression des doubles sidebars dans `ActivitiesComplaints/views/BackOffice/`.
+  - Validation inline rouge sans bulles natives orange (`Views/assets/js/rs-form-validate.js` + `validation.js`).
+  - Messagerie corrigée (affichage des messages `$conversation['messages']`, envoi via `name="id"`, conservation de la session sur 404, persistance 2 comptes).
+  - Chatbot universel (`#chat-btn`/`#chat-box` + `data-api-base`) disponible pour tous les comptes et sur toutes les pages `Modules/...`.
+  - Connexion automatique après inscription publique avec message de bienvenue personnalisé.
+  - Tableaux Événements/Sponsors modernisés, bouton turquoise **+ Ajouter un sponsor** visible, boutons **Modifier** / **Supprimer** sur une seule ligne dans Rendez-vous/Créneaux/Médecins, et profil administrateur modernisé.
+- **Suites de tests HTTP / cURL / SQL / RBAC en direct sur `http://localhost/Projet-Final/`** :
+  - `verify_final.php` : **53 / 53 PASS** (4 rôles, RBAC, CRUD, exports PDF, SSE temps réel, `.htaccess`).
+  - `verify_round2.php` : **42 / 42 PASS** (4 scénarios de messagerie 2 comptes dont conversation `#4` Yassmine ↔ Amani intacte, auto-login après inscription, chatbot sur 8 vues et 5 rôles, boutons RDV et Sponsors).
+  - `verify_extra.php` : **8 / 8 PASS** (login 2 colonnes, fiche événement, profils, don de sang, studio vocal, messagerie).
+  - `verify_targeted.php` : **45 / 46 PASS** *(le seul écart venait de l'apostrophe ASCII vs typographique `’` dans le test du libellé `Nom d’utilisateur`)*.
+  - Journal Apache `error.log` : **0 nouvelle erreur PHP**.
 
-### Points restants / actions manuelles optionnelles
-- Renseigner de vraies clés SMTP (`SMTP_*`) dans un fichier `.env` local pour tester l'envoi réel d'e-mails via PHPMailer (en l'absence de `.env`, les tentatives sont journalisées proprement avec statut `failed` dans `don_email_notifications`).
-- Renseigner `GEMINI_API_KEY` dans `.env` / Apache pour activer les fonctionnalités IA Gemini du module médical (résumé IA & assistant).
-- Les pages statiques `*.html` d'Articles/Dons utilisent encore leur barre de navigation HTML dédiée ; une migration future vers des vues PHP partagées est envisageable pour centraliser encore davantage les menus.
+### Points restants / actions manuelles avant mise en production
+- Renouveler les identifiants SMTP et reCAPTCHA exposés dans le commit historique `2fed1c8`.
+- Configurer localement `SMTP_*` et `GEMINI_API_KEY` dans `C:\xampp\repit-private\Projet-Final.ini` (hors dépôt Git) pour activer l'envoi réel d'e-mails PHPMailer et les appels API Gemini (sans simulation de réponse).
+- Effectuer un rechargement forcé (`Ctrl + F5`) dans Chrome pour valider visuellement les derniers ajustements CSS/JS.
 - Aucun push ni merge sur `main` n'a été effectué.
