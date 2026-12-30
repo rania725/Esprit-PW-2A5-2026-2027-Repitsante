@@ -4,14 +4,12 @@ $cards = [
     ['user', $kpis['medecins'], 'Médecins', url('admin_medecins')],
     ['calendar', $kpis['rdv'], 'Rendez-vous', url('admin_rdv')],
     ['clock', $kpis['creneaux'], 'Créneaux', url('admin_creneaux')],
-    ['route', $kpis['activites'], 'Activités', 'Modules/ActivitiesComplaints/views/BackOffice/activites-liste.php'],
     ['message', $kpis['reclamations'], 'Réclamations', 'Modules/ActivitiesComplaints/views/BackOffice/reclamations.php'],
     ['calendar', $kpis['evenements'], 'Événements', 'Modules/SponsorsEvents/index.php?page=events'],
     ['users', $kpis['sponsors'], 'Sponsors', 'Modules/SponsorsEvents/index.php?page=sponsors'],
     ['layers', $kpis['articles'], 'Articles', url('admin-articles-view')],
     ['message', $kpis['commentaires'], 'Commentaires', url('admin-commentaires-view')],
     ['plus', $kpis['dons'], 'Dons de sang', url('admin-dons-view')],
-    ['check', $kpis['abonnements'], 'Abonnements', 'Modules/ActivitiesComplaints/views/BackOffice/subscription-form.php'],
 ];
 $maxMonth = max(1, ...array_map(static fn (array $r): int => (int) $r['total'], $monthlyUsers ?: [['total' => 1]]));
 $roleTotal = max(1, (int) $stats['total']);

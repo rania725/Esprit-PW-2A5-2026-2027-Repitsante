@@ -122,7 +122,7 @@
     <div class="home-section-heading">
         <p class="home-eyebrow">Écosystème Répit Santé</p>
         <h2 id="modules-title">Tous nos services sur une seule plateforme</h2>
-        <p>Accédez directement aux modules intégrés : rendez-vous, fiches médicales, activités, événements, articles et dons de sang.</p>
+        <p>Accédez directement aux modules intégrés : rendez-vous, fiches médicales, réclamations, événements, articles et dons de sang.</p>
     </div>
     <div class="home-service-grid">
         <a class="home-service-card" href="<?= e(url('accueil')) ?>" style="text-decoration:none;color:inherit;">
@@ -135,10 +135,10 @@
             <h3>Fiches &amp; Ordonnances</h3>
             <p>Accès sécurisé à votre dossier médical, téléchargement PDF et suivi coordonné.</p>
         </a>
-        <a class="home-service-card" href="Modules/ActivitiesComplaints/views/FrontOffice/index.php" style="text-decoration:none;color:inherit;">
+        <a class="home-service-card" href="Modules/ActivitiesComplaints/views/FrontOffice/messages.php" style="text-decoration:none;color:inherit;">
             <span class="home-service-icon" aria-hidden="true">03</span>
-            <h3>Activités &amp; Réclamations</h3>
-            <p>Ateliers adaptés, notifications temps réel, dictée vocale et suivi des demandes.</p>
+            <h3>Réclamations &amp; Suivi</h3>
+            <p>Suivi des demandes, notifications temps réel, dictée vocale et messages vocaux.</p>
         </a>
         <a class="home-service-card" href="Modules/SponsorsEvents/index.php?page=public_events" style="text-decoration:none;color:inherit;">
             <span class="home-service-icon" aria-hidden="true">04</span>

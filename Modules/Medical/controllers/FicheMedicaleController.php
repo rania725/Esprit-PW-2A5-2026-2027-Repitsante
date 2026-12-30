@@ -474,6 +474,18 @@ class FicheMedicaleController
         PdfDownload::sendMedicalRecord($record, $this->getOrdonnancesByFiche($id));
     }
 
+    public function downloadMyRecordPdf(int $id): never
+    {
+        require_role('patient');
+        $userId = AuthController::userId();
+        $record = $this->getFicheMedicaleById($id, $userId);
+        if (!$record) {
+            http_response_code(404);
+            exit('Fiche médicale introuvable ou accès non autorisé.');
+        }
+        PdfDownload::sendMedicalRecord($record, $this->getOrdonnancesByFiche($id, $userId));
+    }
+
     public function show(int $id, bool $front = false): void
     {
         $userId = null;

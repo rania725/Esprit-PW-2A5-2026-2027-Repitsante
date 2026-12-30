@@ -7,5 +7,5 @@ if ($u && in_array($u['role'], ['administrateur', 'responsable_service'], true))
     header('Location: views/BackOffice/reclamations.php');
     exit;
 }
-header('Location: views/FrontOffice/index.php');
+header('Location: views/FrontOffice/messages.php');
 exit;

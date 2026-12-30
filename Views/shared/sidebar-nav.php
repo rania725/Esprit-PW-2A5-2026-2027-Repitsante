@@ -72,7 +72,6 @@ if ($rsRole === 'medecin') {
             ['dons-view', 'heart', 'Dons de sang', $rsPrefix . 'index.php?action=dons-view'],
             ['public_events', 'calendar', 'Événements', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_events'],
             ['public_sponsors', 'users', 'Sponsors', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_sponsors'],
-            ['activities', 'route', 'Activités', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/index.php'],
         ],
         'Assistance' => [
             ['reclamations', 'message', 'Mes réclamations', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/messages.php'],
@@ -110,9 +109,7 @@ if ($rsRole === 'medecin') {
             ['admin_rdv', 'calendar', 'Rendez-vous', $rsPrefix . 'index.php?action=admin_rdv'],
             ['calendrier', 'calendar', 'Calendrier', $rsPrefix . 'index.php?action=calendrier'],
         ],
-        'Activités et réclamations' => [
-            ['admin-activities', 'route', 'Activités', $rsPrefix . 'Modules/ActivitiesComplaints/views/BackOffice/activites-liste.php'],
-            ['admin-subscriptions', 'users', 'Abonnements', $rsPrefix . 'Modules/ActivitiesComplaints/views/BackOffice/subscription-form.php'],
+        'Réclamations' => [
             ['admin-reclamations', 'message', 'Réclamations', $rsPrefix . 'Modules/ActivitiesComplaints/views/BackOffice/reclamations.php'],
         ],
         'Événements et sponsors' => [
@@ -154,10 +151,8 @@ if ($rsRole === 'medecin') {
     };
 } elseif ($rsRole === 'responsable_service') {
     $rsGroups = [
-        'Activités et réclamations' => [
+        'Réclamations' => [
             ['admin-reclamations', 'message', 'Réclamations', $rsPrefix . 'Modules/ActivitiesComplaints/views/BackOffice/reclamations.php'],
-            ['admin-activities', 'route', 'Activités', $rsPrefix . 'Modules/ActivitiesComplaints/views/BackOffice/activites-liste.php'],
-            ['admin-subscriptions', 'users', 'Abonnements', $rsPrefix . 'Modules/ActivitiesComplaints/views/BackOffice/subscription-form.php'],
         ],
         'Vie de la plateforme' => [
             ['public_events', 'calendar', 'Événements', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_events'],
@@ -196,7 +191,6 @@ if ($rsRole === 'medecin') {
             ['calendrier', 'calendar', 'Calendrier', $rsPrefix . 'index.php?action=calendrier'],
         ],
         'Vie de la plateforme' => [
-            ['activities', 'route', 'Activités', $rsPrefix . 'Modules/ActivitiesComplaints/views/FrontOffice/index.php'],
             ['public_events', 'calendar', 'Événements', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_events'],
             ['public_sponsors', 'users', 'Sponsors', $rsPrefix . 'Modules/SponsorsEvents/index.php?page=public_sponsors'],
             ['articles-view', 'layers', 'Articles', $rsPrefix . 'index.php?action=articles-view'],

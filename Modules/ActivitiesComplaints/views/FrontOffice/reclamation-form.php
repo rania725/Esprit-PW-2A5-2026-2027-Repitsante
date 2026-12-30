@@ -117,7 +117,6 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'reclamation-new');
     <nav class="rs-universal-links" aria-label="Navigation Répit Santé">
         <a href="../../../../index.php?action=home">Accueil</a>
         <a href="../../../../index.php?action=accueil">Rendez-vous</a>
-        <a href="../../../../Modules/ActivitiesComplaints/views/FrontOffice/index.php">Activités</a>
         <a href="../../../../Modules/ActivitiesComplaints/views/FrontOffice/messages.php">Réclamations</a>
         <a href="../../../../Modules/SponsorsEvents/index.php?page=public_events">Événements</a>
         <a href="../../../../Modules/SponsorsEvents/index.php?page=public_sponsors">Sponsors</a>
@@ -128,7 +127,7 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'reclamation-new');
 </div>
     <header class="messages-header">
         <nav class="messages-nav" aria-label="Navigation principale">
-            <a class="messages-brand" href="index.php"><img src="../assets/img/repit-sante-logo.png" alt="Répit Santé"></a>
+            <a class="messages-brand" href="messages.php"><img src="../assets/img/repit-sante-logo.png" alt="Répit Santé"></a>
             <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="form-nav-links">Menu</button>
             <ul class="messages-nav__links" id="form-nav-links">
                 <li><a class="active" href="messages.php">Messages</a></li>
