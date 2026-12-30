@@ -67,7 +67,6 @@ $rsShellOpen = rsRenderSidebarHeader('../../../../', 'admin-reclamations');
         <?php if (empty($rsShellOpen)): ?>
         <aside class="service-sidebar">
             <p class="sidebar-label">Répit Santé</p>
-            <a href="index.php">Activités</a>
             <a class="active" href="reclamations.php">Réclamations <span>Suivi</span></a>
             <?php if ($utilisateur['role'] === 'administrateur'): ?><a href="utilisateurs.php">Utilisateurs et accès</a><?php endif; ?>
         </aside>

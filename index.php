@@ -242,7 +242,7 @@ try {
             header('Location: dons.html');
             exit;
         case 'activites-page':
-            header('Location: Modules/ActivitiesComplaints/views/FrontOffice/index.php');
+            header('Location: Modules/ActivitiesComplaints/views/FrontOffice/messages.php');
             exit;
         case 'reclamations-page':
             header('Location: Modules/ActivitiesComplaints/views/FrontOffice/reclamation-form.php');
@@ -361,6 +361,10 @@ try {
                 break;
             }
             $medicalRecords->show((int) $record['id_fiche'], true);
+            break;
+        case 'download-my-record':
+            requireMethod('GET');
+            $medicalRecords->downloadMyRecordPdf((int) ($_GET['id'] ?? 0));
             break;
         case 'my-prescriptions':
             $prescriptions->myOrdonnances();

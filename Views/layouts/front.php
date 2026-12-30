@@ -66,7 +66,6 @@
                 <?php if ($account->getRole() === 'responsable_service'): ?>
                     <a href="<?= e(url('service-space')) ?>">Espace service</a>
                 <?php endif; ?>
-                <a href="Modules/ActivitiesComplaints/views/FrontOffice/index.php">Activités</a>
                 <a href="Modules/SponsorsEvents/index.php?page=public_events">Événements</a>
                 <a href="Modules/SponsorsEvents/index.php?page=public_sponsors">Sponsors</a>
                 <a href="index.html">Articles</a>
@@ -79,7 +78,6 @@
                 <a href="<?= e(url('home')) ?>">Accueil</a>
                 <a href="Modules/SponsorsEvents/index.php?page=public_events">Événements</a>
                 <a href="Modules/SponsorsEvents/index.php?page=public_sponsors">Sponsors</a>
-                <a href="Modules/ActivitiesComplaints/views/FrontOffice/index.php">Activités</a>
                 <a href="index.html">Articles</a>
                 <a href="dons.html">Dons</a>
                 <a href="<?= e(url('login')) ?>">Connexion</a>
